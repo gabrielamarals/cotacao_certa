@@ -9,8 +9,10 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 import incidentes
+import rag
 from autorizacao import ContextoUsuario, PropostaEscrita
 from database import BancoDados, agora_utc
+from embeddings import EmbeddingOllama, ProvedorEmbeddings
 from incidentes import ErroIncidente, Preparacao
 
 
@@ -30,6 +32,7 @@ CAMPOS = {
         "Impacto: geral, setor:<nome>, individual ou individual:<identificador>.", 100
     ),
     "texto": Campo("Observação a registrar no chamado.", 2000),
+    "consulta": Campo("Descreva o serviço e os sintomas para encontrar procedimentos técnicos.", 1200),
 }
 
 
@@ -57,6 +60,10 @@ FERRAMENTAS = {
         "Consulta um chamado específico e suas observações.",
         ("id_chamado",), incidentes.consultar_chamado,
     ),
+    "buscar_documentacao": Ferramenta(
+        "Recupera trechos relevantes dos manuais técnicos e referências para fundamentar orientações.",
+        ("consulta",), rag.buscar_documentacao,
+    ),
     "criar_chamado": Ferramenta(
         "Propõe a abertura de um chamado distinto. O backend exige confirmação humana.",
         ("servico", "prioridade", "resumo", "tipo", "escopo"),
@@ -78,7 +85,7 @@ def _argumentos_auditaveis(argumentos: object) -> str:
             seguros[str(campo)[:80]] = "<campo inesperado>"
         elif not isinstance(valor, str):
             seguros[campo] = f"<{type(valor).__name__}>"
-        elif campo in {"resumo", "texto"}:
+        elif campo in {"resumo", "texto", "consulta"}:
             seguros[campo] = {
                 "tamanho": len(valor),
                 "sha256": hashlib.sha256(valor.encode("utf-8", errors="replace")).hexdigest(),
@@ -96,11 +103,14 @@ class ExecutorFerramentas:
         banco: BancoDados | None = None,
         contexto: ContextoUsuario | None = None,
         confirmar: Callable[[PropostaEscrita], bool] | None = None,
+        *,
+        provedor_embeddings: ProvedorEmbeddings | None = None,
     ):
         self.banco = banco if banco is not None else BancoDados()
         self.banco.inicializar()
         self.contexto = contexto if contexto is not None else ContextoUsuario("local", "consulta")
         self.confirmar = confirmar
+        self.provedor_embeddings = provedor_embeddings if provedor_embeddings is not None else EmbeddingOllama()
 
     def esquemas_disponiveis(self) -> list[dict]:
         """Descrições enviadas ao modelo no formato nativo de tool calling."""
@@ -162,19 +172,22 @@ class ExecutorFerramentas:
     ) -> None:
         dados = resultado or {}
         chamado_id = dados.get("chamado_id") or dados.get("chamado", {}).get("id")
+        referencias = None
+        if nome == "buscar_documentacao" and resultado is not None:
+            referencias = json.dumps([trecho["id"] for trecho in dados.get("resultados", [])])
         conexao.execute(
             """
             INSERT INTO auditoria (
                 momento, solicitacao_id, execucao_id, usuario, perfil, ferramenta,
-                evento, argumentos, codigo_resultado, chamado_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                evento, argumentos, codigo_resultado, chamado_id, referencias
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 agora_utc(), solicitacao_id, execucao_id, self.contexto.usuario,
                 self.contexto.perfil, str(nome)[:100], evento,
                 _argumentos_auditaveis(argumentos),
                 dados.get("codigo", "ok") if resultado is not None else None,
-                chamado_id,
+                chamado_id, referencias,
             ),
         )
 
@@ -257,6 +270,13 @@ class ExecutorFerramentas:
             ferramenta, dados = self._validar(nome, argumentos)
             if ferramenta.consulta is None:
                 return self._escrever(nome, dados, solicitacao_id, execucao_id)
+
+            if nome == "buscar_documentacao":
+                # A inferência de embeddings ocorre sem manter uma transação de escrita aberta.
+                resultado = rag.buscar_documentacao(self.banco, self.provedor_embeddings, **dados)
+                evento = "sucesso" if resultado["ok"] else "recusada"
+                self._registrar(solicitacao_id, execucao_id, nome, evento, dados, resultado)
+                return resultado
 
             with self.banco.transacao(escrita=True) as conexao:
                 resultado = ferramenta.consulta(conexao, **dados)

@@ -70,7 +70,7 @@ def test_perfil_consulta_restringe_esquemas_e_execucao(banco):
     executor = ExecutorFerramentas(banco, ContextoUsuario("leitor", "consulta"), confirmar)
     esquemas = {esquema["function"]["name"] for esquema in executor.esquemas_disponiveis()}
 
-    assert esquemas == {"consultar_status_servico", "buscar_chamados_abertos", "consultar_chamado"}
+    assert esquemas == {"consultar_status_servico", "buscar_chamados_abertos", "consultar_chamado", "buscar_documentacao"}
     for nome, dados in (
         ("criar_chamado", DADOS_ERP),
         ("adicionar_observacao", {"id_chamado": "CH-1001", "texto": "Teste"}),

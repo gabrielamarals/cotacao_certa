@@ -10,7 +10,7 @@ from data import ALIASES_SERVICOS, CHAMADOS, CLASSIFICACAO_INICIAL, SERVICOS
 from normalizacao import normalizar_texto
 
 BANCO_PADRAO = Path(__file__).with_name("resolveai.db")
-VERSAO_SCHEMA = 1
+VERSAO_SCHEMA = 2
 
 SCHEMA = (
     """
@@ -83,6 +83,38 @@ SCHEMA = (
 )
 
 
+# A migração v2 adiciona a base de conhecimento ao banco existente.
+SCHEMA_RAG = (
+    """
+    CREATE TABLE documentos (
+        id TEXT PRIMARY KEY,
+        servico TEXT NOT NULL REFERENCES servicos(nome),
+        titulo TEXT NOT NULL,
+        caminho TEXT NOT NULL UNIQUE,
+        versao TEXT NOT NULL,
+        indexado_em TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE chunks (
+        id TEXT PRIMARY KEY,
+        documento_id TEXT NOT NULL REFERENCES documentos(id) ON DELETE CASCADE,
+        ordem INTEGER NOT NULL CHECK (ordem >= 1),
+        secao TEXT NOT NULL,
+        texto TEXT NOT NULL CHECK (length(trim(texto)) > 0),
+        embedding BLOB NOT NULL,
+        dimensao INTEGER NOT NULL CHECK (dimensao > 0),
+        modelo TEXT NOT NULL,
+        digest_modelo TEXT NOT NULL,
+        configuracao TEXT NOT NULL,
+        UNIQUE (documento_id, ordem),
+        CHECK (length(embedding) = dimensao * 4)
+    )
+    """,
+    "ALTER TABLE auditoria ADD COLUMN referencias TEXT",
+)
+
+
 def agora_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -108,43 +140,50 @@ class BancoDados:
             conexao.close()
 
     def inicializar(self) -> None:
-        """Cria a primeira versão do esquema e importa os dados uma única vez."""
+        """Migra o esquema preservando os dados operacionais já registrados."""
         with self.transacao(escrita=True) as conexao:
             versao = conexao.execute("PRAGMA user_version").fetchone()[0]
             if versao == VERSAO_SCHEMA:
                 return
-            if versao != 0:
+            if versao not in (0, 1):
                 raise RuntimeError(f"Versão de banco de dados não suportada: {versao}.")
 
-            for comando in SCHEMA:
+            if versao == 0:
+                self._criar_schema_inicial(conexao)
+
+            for comando in SCHEMA_RAG:
                 conexao.execute(comando)
+            conexao.execute("PRAGMA user_version = 2")
 
-            for nome, dados in SERVICOS.items():
+    @staticmethod
+    def _criar_schema_inicial(conexao: sqlite3.Connection) -> None:
+        for comando in SCHEMA:
+            conexao.execute(comando)
+
+        for nome, dados in SERVICOS.items():
+            conexao.execute(
+                "INSERT INTO servicos (nome, status, detalhes) VALUES (?, ?, ?)",
+                (nome, dados["status"], dados["detalhes"]),
+            )
+
+        for alias, servicos in ALIASES_SERVICOS.items():
+            for servico in servicos:
                 conexao.execute(
-                    "INSERT INTO servicos (nome, status, detalhes) VALUES (?, ?, ?)",
-                    (nome, dados["status"], dados["detalhes"]),
+                    "INSERT INTO aliases_servicos (alias, servico) VALUES (?, ?)",
+                    (normalizar_texto(alias), servico),
                 )
 
-            for alias, servicos in ALIASES_SERVICOS.items():
-                for servico in servicos:
-                    conexao.execute(
-                        "INSERT INTO aliases_servicos (alias, servico) VALUES (?, ?)",
-                        (normalizar_texto(alias), servico),
-                    )
-
-            for chamado in CHAMADOS:
-                tipo, escopo = CLASSIFICACAO_INICIAL[chamado["id"]]
-                conexao.execute(
-                    """
-                    INSERT INTO chamados (
-                        id, servico, status, prioridade, resumo, resumo_normalizado, tipo, escopo
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        int(chamado["id"].removeprefix("CH-")),
-                        chamado["servico"], chamado["status"], chamado["prioridade"],
-                        chamado["resumo"], normalizar_texto(chamado["resumo"]), tipo, escopo,
-                    ),
-                )
-
-            conexao.execute("PRAGMA user_version = 1")
+        for chamado in CHAMADOS:
+            tipo, escopo = CLASSIFICACAO_INICIAL[chamado["id"]]
+            conexao.execute(
+                """
+                INSERT INTO chamados (
+                    id, servico, status, prioridade, resumo, resumo_normalizado, tipo, escopo
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    int(chamado["id"].removeprefix("CH-")),
+                    chamado["servico"], chamado["status"], chamado["prioridade"],
+                    chamado["resumo"], normalizar_texto(chamado["resumo"]), tipo, escopo,
+                ),
+            )

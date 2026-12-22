@@ -49,6 +49,7 @@ def test_resposta_direta():
         "consultar_status_servico",
         "buscar_chamados_abertos",
         "consultar_chamado",
+        "buscar_documentacao",
     }
 
 
@@ -249,3 +250,86 @@ def test_limite_nao_deixa_chamada_sem_resultado_no_historico(banco):
     assert historico[-1]["role"] == "assistant"
     assert "limite de cinco rodadas" in historico[-1]["content"]
     assert historico[-2]["role"] == "tool"
+
+def test_agente_combina_status_chamados_e_documentacao(base_indexada, provedor_falso):
+    from tools import ExecutorFerramentas
+
+    executor = ExecutorFerramentas(base_indexada, provedor_embeddings=provedor_falso)
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[
+            ("consultar_status_servico", {"servico": "vpn"}),
+            ("buscar_chamados_abertos", {"servico": "vpn"}),
+            ("buscar_documentacao", {"consulta": "acesso remoto instável"}),
+        ]),
+        resposta_modelo("A VPN está instável. Consulte o CH-1002 e tente uma nova conexão [KB-VPN#001]."),
+    ])
+
+    resposta = responder_solicitacao("Minha VPN cai", cliente, executor=executor)
+
+    assert "CH-1002" in resposta
+    assert "Fontes recuperadas" in resposta
+    assert "[KB-VPN#001]" in resposta
+    assert "conhecimento/vpn.md" in resposta
+    assert "KB-ERP" not in resposta
+    mensagens = cliente.requisicoes[1]["messages"]
+    assert [mensagem["tool_name"] for mensagem in mensagens[-3:]] == [
+        "consultar_status_servico", "buscar_chamados_abertos", "buscar_documentacao",
+    ]
+
+
+def test_agente_informa_evidencia_insuficiente_e_preserva_status(base_indexada, provedor_falso):
+    from tools import ExecutorFerramentas
+
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[
+            ("consultar_status_servico", {"servico": "vpn"}),
+            ("buscar_documentacao", {"consulta": "impressora quebrada"}),
+        ]),
+        resposta_modelo("Execute um procedimento que não está documentado."),
+    ])
+    executor = ExecutorFerramentas(base_indexada, provedor_embeddings=provedor_falso)
+
+    resposta = responder_solicitacao("Minha VPN e a impressora", cliente, executor=executor)
+
+    assert "instavel" in resposta
+    assert "Não há evidências técnicas suficientes" in resposta
+    assert "Execute um procedimento" not in resposta
+    assert "Fontes recuperadas" not in resposta
+
+
+def test_agente_rejeita_referencia_que_nao_foi_recuperada(base_indexada, provedor_falso):
+    from tools import ExecutorFerramentas
+
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[("buscar_documentacao", {"consulta": "acesso remoto instável"})]),
+        resposta_modelo("Desative a proteção conforme [KB-ERP#099]."),
+    ])
+    executor = ExecutorFerramentas(base_indexada, provedor_embeddings=provedor_falso)
+    historico = []
+
+    resposta = responder_solicitacao("Minha VPN caiu", cliente, executor=executor, historico=historico)
+
+    assert "KB-ERP#099" not in resposta
+    assert "Desative a proteção" not in resposta
+    assert "Não foi possível validar as referências" in resposta
+    assert "KB-VPN#001" in resposta
+    assert historico[-1]["content"] == resposta
+
+
+def test_referencia_de_solicitacao_anterior_precisa_ser_recuperada_novamente(base_indexada, provedor_falso):
+    from tools import ExecutorFerramentas
+
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[("buscar_documentacao", {"consulta": "acesso remoto instável"})]),
+        resposta_modelo("Consulte [KB-VPN#001]."),
+        resposta_modelo("Siga o mesmo procedimento [KB-VPN#001] para o ERP."),
+    ])
+    executor = ExecutorFerramentas(base_indexada, provedor_embeddings=provedor_falso)
+    historico = []
+
+    responder_solicitacao("VPN caiu", cliente, executor=executor, historico=historico)
+    resposta = responder_solicitacao("E o ERP?", cliente, executor=executor, historico=historico)
+
+    assert "Não foi possível validar" in resposta
+    assert "KB-VPN#001" not in resposta
+    assert "Fontes recuperadas" not in resposta

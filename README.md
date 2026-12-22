@@ -1,6 +1,6 @@
-# ResolveAI 0.2
+# ResolveAI 0.3
 
-Agente de suporte técnico N1 e gerenciamento de incidentes da empresa fictícia Horizonte. Usa Python, SQLite e o modelo local `qwen3:4b` por meio do SDK oficial do Ollama.
+Agente de suporte técnico N1, gerenciamento de incidentes e recuperação de documentação técnica da empresa fictícia Horizonte. Usa Python, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local.
 
 ## Executar no Windows
 
@@ -11,11 +11,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Abra o Ollama e confirme a disponibilidade do modelo com `ollama list`. Se necessário, use `ollama pull qwen3:4b`.
+Abra o Ollama e confirme a disponibilidade dos modelos com `ollama list`. Instale os modelos ausentes e execute a indexação administrativa antes de iniciar o agente.
 
 ```powershell
+ollama pull qwen3:4b
+ollama pull embeddinggemma
+.\.venv\Scripts\python.exe indexar_documentos.py
 .\.venv\Scripts\python.exe main.py
 ```
+
+A indexação pode ser executada novamente quando os documentos forem alterados. Se a base e o modelo continuarem iguais, os embeddings persistidos serão reutilizados.
 
 A inicialização cria `resolveai.db` na pasta do projeto e importa os dados iniciais uma única vez. O perfil padrão do terminal é `operador_n1` para exercícios de gerenciamento de incidentes.
 
@@ -28,6 +33,7 @@ Para iniciar uma sessão com acesso somente de leitura:
 Para experimentar em um banco separado:
 
 ```powershell
+.\.venv\Scripts\python.exe indexar_documentos.py --banco .\teste-resolveai.db
 .\.venv\Scripts\python.exe main.py --banco .\teste-resolveai.db
 ```
 
@@ -37,6 +43,8 @@ Digite `sair` para encerrar. A conversa é mantida em memória enquanto o termin
 
 - `Minha VPN não conecta. Existe alguma ocorrência aberta?`
 - `O ERP está operacional?`
+- `Minha VPN conecta e cai depois de alguns minutos. O que posso fazer de acordo com a documentação técnica?`
+- `Busque na documentação técnica como resolver papel atolado na impressora.` (exemplo sem evidência relevante)
 - `Consulte o chamado CH-1002 e suas observações.`
 - `Abra um chamado de prioridade média para falha de acesso individual ao ERP. Estou recebendo um erro ao fazer login.`
 - `Adicione ao chamado CH-1002 a observação de que a conexão caiu novamente.`
@@ -45,7 +53,7 @@ O terminal exibe as chamadas de ferramentas, seus resultados e a resposta gerada
 
 ## SQLite e persistência
 
-O banco possui cinco tabelas.
+O banco possui sete tabelas.
 
 | Tabela | Finalidade |
 | --- | --- |
@@ -53,11 +61,13 @@ O banco possui cinco tabelas.
 | `aliases_servicos` | Nomes alternativos que podem identificar um ou mais serviços |
 | `chamados` | Incidentes, status, prioridade, resumo, tipo, escopo e autoria |
 | `observacoes` | Observações vinculadas aos chamados |
-| `auditoria` | Eventos de solicitação, avaliação, confirmação e resultado das ferramentas |
+| `auditoria` | Eventos de solicitação, avaliação, confirmação, referências recuperadas e resultado |
+| `documentos` | Identificador, serviço, título, caminho, versão e data de indexação |
+| `chunks` | Texto, seção, ordem, vetor binário, modelo, digest, dimensão e configuração |
 
 O módulo `data.py` contém a carga inicial da versão 0.1 e uma classificação inicial dos seis chamados baseada nos resumos originais. Datas e autores históricos que não estavam disponíveis são mantidos como nulos. Os serviços e chamados iniciais preservam seus dados e IDs.
 
-Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. Nas próximas aberturas, o banco já inicializado é reutilizado. O módulo `database.py` habilita as chaves estrangeiras, usa consultas SQL parametrizadas e controla commit e rollback. Os testes utilizam bancos temporários, com as mesmas tabelas e restrições.
+Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. A migração do esquema 1 para 2 adiciona as tabelas de conhecimento e o campo de referências da auditoria, preservando os registros anteriores. Nas próximas aberturas, o banco já inicializado é reutilizado. O módulo `database.py` habilita as chaves estrangeiras, usa consultas SQL parametrizadas e controla commit e rollback. Os testes utilizam bancos temporários, com as mesmas tabelas e restrições.
 
 ### Serviços iniciais
 
@@ -77,6 +87,7 @@ Uma transação cria o esquema, importa os dados e define a versão do esquema m
 | `consultar_status_servico(servico)` | Sim | Sim |
 | `buscar_chamados_abertos(servico)` | Sim | Sim |
 | `consultar_chamado(id_chamado)` | Sim | Sim |
+| `buscar_documentacao(consulta)` | Sim | Sim |
 | `criar_chamado(servico, prioridade, resumo, tipo, escopo)` | Sem permissão | Com confirmação |
 | `adicionar_observacao(id_chamado, texto)` | Sem permissão | Com confirmação |
 
@@ -100,11 +111,45 @@ Observações são acrescentadas ao histórico de um chamado existente e preserv
 
 ## Auditoria
 
-Cada chamada é identificada por um ID de solicitação e um ID de execução. São registrados momento em UTC, usuário, perfil, ferramenta, argumentos, evento, código de resultado e ID do chamado quando disponível.
+Cada chamada é identificada por um ID de solicitação e um ID de execução. São registrados momento em UTC, usuário, perfil, ferramenta, argumentos, evento, código de resultado, ID do chamado quando disponível e IDs dos chunks recuperados em uma consulta documental.
 
 Os campos de texto livre são representados no log por tamanho e hash SHA-256, enquanto o conteúdo dos chamados e observações fica nas respectivas tabelas. Solicitações inválidas, recusas de permissão, duplicidades e cancelamentos também possuem registros. A gravação do incidente e seu evento de sucesso fazem parte da mesma transação. Se ocorrer uma falha, a transação é desfeita.
 
 A auditoria é persistente no SQLite local. Usuários com acesso direto ao arquivo do banco possuem capacidade de alterá-lo. A criação inicial do banco e a auditoria são operações técnicas automáticas.
+
+## RAG e base de conhecimento
+
+Os manuais em `conhecimento/` descrevem sintomas, diagnóstico N1, orientações e encaminhamento técnico para VPN, ERP, internet e e-mail. São documentos fictícios da empresa Horizonte.
+
+### Indexação
+
+1. Leia os documentos Markdown. Cada arquivo usa o nome do serviço como prefixo, por exemplo `vpn.md` ou `vpn-acesso.md`.
+2. Divida o texto por seções. Se uma seção ultrapassar 180 palavras, use janelas de até 180 palavras com sobreposição de 30 palavras.
+3. Gere um embedding para cada chunk com `EmbeddingGemma`. O modelo recebe o título da seção e o texto. O procedimento de recuperação utiliza os prefixos específicos do modelo.
+4. Normalize o vetor pela norma L2 e armazene-o em SQLite como um BLOB de floats de 32 bits, junto do seu documento, seção, identificador estável e versão.
+5. Preserve o índice atual enquanto os novos vetores são gerados. Quando estiverem prontos, substitua o índice inteiro em uma transação. Uma falha mantém a última versão confirmada.
+
+A identidade do modelo é composta pelo nome e digest do Ollama. A configuração de chunking e o hash SHA-256 dos documentos também são persistidos. Se o modelo ou configuração forem alterados, a recuperação solicita reindexação.
+
+A base inicial contém quatro documentos e doze chunks. O modelo instalado gera 768 dimensões. A indexação é um comando de manutenção executado pelo operador fora do agent loop, e a busca do agente não modifica os documentos.
+
+### Busca semântica
+
+A função `buscar_documentacao(consulta)` converte a consulta em um vetor e compara esse vetor com a matriz dos embeddings recuperados do SQLite.
+
+`cos(A, B) = (A · B) / (||A|| × ||B||)`
+
+Após a normalização, o cálculo é o produto escalar entre vetores unitários. O NumPy calcula as pontuações, ordena os resultados e retorna até três chunks com similaridade mínima de 0,55. É uma busca exata adequada ao pequeno volume do projeto. O limite é experimental e representa similaridade, sem interpretação como probabilidade ou confiança na solução.
+
+Na avaliação local, uma pergunta sobre quedas da VPN recuperou o trecho específico com similaridade aproximada de 0,73. Consultas sobre senha expirada também recuperaram a seção de autenticação. Perguntas sobre atolamento de impressora e tela azul de hardware na VPN ficaram abaixo do limite e não receberam trechos.
+
+### Fundamentação e referências
+
+O Qwen3 recebe os textos e identificadores selecionados pela ferramenta. Para orientar procedimentos técnicos, deve consultar a documentação e citar os IDs dos trechos relevantes, por exemplo `[KB-VPN#001]`. Consulta operacional, abertura e observação de chamados permanecem disponíveis separadamente.
+
+O agente mantém as referências recuperadas na solicitação atual, verifica os IDs apresentados pelo modelo e adiciona uma lista de fontes construída pelo Python. Se uma consulta documental falhar ou não encontrar evidências suficientes, o backend preserva os fatos operacionais confirmados e informa a falta de fundamento para uma solução específica.
+
+A validação verifica a origem das referências. A adequação de cada recomendação ao texto recuperado ainda depende da qualidade da recuperação e da interpretação do modelo. Similaridade semântica e correção factual são propriedades diferentes.
 
 ## Agent loop e tool calling
 
@@ -135,6 +180,10 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 | `database.py` | Criação do banco, migração, conexão e transações |
 | `data.py` | Dados iniciais da empresa |
 | `normalizacao.py` | Normalização de textos utilizada na migração e nas consultas |
+| `conhecimento/` | Manuais técnicos simulados e versionáveis |
+| `embeddings.py` | Adaptador do Ollama para embeddings de textos e consultas |
+| `rag.py` | Chunking, indexação persistente, normalização e busca por cosseno |
+| `indexar_documentos.py` | Comando de indexação administrativa |
 | `tests/` | Testes automatizados |
 
 ## Testes
@@ -143,11 +192,14 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Os testes verificam a preservação da versão 0.1, migração repetível, persistência, permissões, validação, confirmações, cancelamentos, aliases, duplicidades concorrentes, observações, auditoria e falhas transacionais. As respostas generativas do modelo também merecem avaliação com exemplos reais no terminal, pois podem surgir alucinações.
+Os testes verificam a preservação da versão 0.1, migração repetível, persistência, permissões, validação, confirmações, cancelamentos, aliases, duplicidades concorrentes, observações, auditoria e falhas transacionais. Na V0.3, também verificam migração da base existente, divisão dos textos, similaridade do cosseno, persistência, ausência de resultados relevantes, incompatibilidade de embeddings, reindexação segura e validação de referências. Os testes de RAG usam um provedor de embeddings falso. As respostas generativas do modelo também merecem avaliação com exemplos reais no terminal, pois podem surgir alucinações.
 
 ## Referências
 
 - [Tool calling do Ollama](https://docs.ollama.com/capabilities/tool-calling)
+- [Embeddings no Ollama](https://docs.ollama.com/capabilities/embeddings)
+- [EmbeddingGemma](https://ollama.com/library/embeddinggemma)
+- [Normas vetoriais do NumPy](https://numpy.org/doc/stable/reference/generated/numpy.linalg.norm.html)
 - [SQLite no Python](https://docs.python.org/3/library/sqlite3.html)
 - [Índices únicos parciais do SQLite](https://www.sqlite.org/partialindex.html)
 - [Transações do SQLite](https://www.sqlite.org/lang_transaction.html)

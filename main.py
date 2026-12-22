@@ -44,7 +44,7 @@ def solicitar_confirmacao(proposta: PropostaEscrita) -> bool:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ResolveAI 0.2 - Suporte técnico N1")
+    parser = argparse.ArgumentParser(description="ResolveAI 0.3 - Suporte técnico N1")
     parser.add_argument("--perfil", choices=tuple(PERMISSOES), default="operador_n1")
     parser.add_argument("--banco", type=Path, help="Caminho opcional para um banco SQLite.")
     opcoes = parser.parse_args()
@@ -59,7 +59,7 @@ def main() -> None:
 
     cliente = Client(host="http://127.0.0.1:11434", timeout=120)
     historico = []
-    print("ResolveAI 0.2 | Suporte técnico N1")
+    print("ResolveAI 0.3 | Suporte técnico N1")
     print(f"Perfil: {contexto.perfil}")
     print("Descreva seu problema ou digite 'sair' para encerrar.")
 
