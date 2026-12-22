@@ -45,9 +45,10 @@ def test_resposta_direta():
     requisicao = cliente.requisicoes[0]
     assert requisicao["model"] == MODELO
     assert requisicao["stream"] is False
-    assert {funcao.__name__ for funcao in requisicao["tools"]} == {
+    assert {esquema["function"]["name"] for esquema in requisicao["tools"]} == {
         "consultar_status_servico",
         "buscar_chamados_abertos",
+        "consultar_chamado",
     }
 
 
@@ -169,3 +170,82 @@ def test_solicitacao_vazia():
 
     assert "Descreva o problema" in responder_solicitacao("  ", cliente)
     assert cliente.requisicoes == []
+
+def test_agente_envia_proposta_confirmada_ao_modelo(banco):
+    from autorizacao import ContextoUsuario
+    from tools import ExecutorFerramentas
+
+    confirmar = Mock(return_value=True)
+    executor = ExecutorFerramentas(banco, ContextoUsuario("operador", "operador_n1"), confirmar)
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[("criar_chamado", {
+            "servico": "erp", "prioridade": "media", "resumo": "Falha no ERP",
+            "tipo": "falha_acesso", "escopo": "geral",
+        })]),
+        resposta_modelo("Chamado CH-1007 criado."),
+    ])
+
+    resposta = responder_solicitacao("Abra um chamado para o ERP", cliente, executor=executor)
+
+    assert resposta == "Chamado CH-1007 criado."
+    confirmar.assert_called_once()
+    ferramentas = {esquema["function"]["name"] for esquema in cliente.requisicoes[0]["tools"]}
+    assert "criar_chamado" in ferramentas
+    resultado = json.loads(cliente.requisicoes[1]["messages"][-1]["content"])
+    assert resultado["chamado"]["id"] == "CH-1007"
+
+
+def test_modelo_nao_pode_invocar_escrita_com_perfil_consulta(banco):
+    from autorizacao import ContextoUsuario
+    from tools import ExecutorFerramentas
+
+    confirmar = Mock(return_value=True)
+    executor = ExecutorFerramentas(banco, ContextoUsuario("leitor", "consulta"), confirmar)
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[("criar_chamado", {
+            "servico": "erp", "prioridade": "media", "resumo": "Falha no ERP",
+            "tipo": "falha_acesso", "escopo": "geral",
+        })]),
+        resposta_modelo("Operação não permitida."),
+    ])
+
+    assert responder_solicitacao("Abra um chamado", cliente, executor=executor) == "Operação não permitida."
+    resultado = json.loads(cliente.requisicoes[1]["messages"][-1]["content"])
+    assert resultado["codigo"] == "sem_permissao"
+    confirmar.assert_not_called()
+
+
+def test_historico_permite_esclarecer_servico_ambiguo(banco):
+    from tools import ExecutorFerramentas
+
+    executor = ExecutorFerramentas(banco)
+    historico = []
+    cliente = ClienteFalso([
+        resposta_modelo(chamadas=[("consultar_status_servico", {"servico": "rede"})]),
+        resposta_modelo("Qual serviço: internet ou VPN?"),
+        resposta_modelo(chamadas=[("consultar_status_servico", {"servico": "vpn"})]),
+        resposta_modelo("A VPN está instável."),
+    ])
+
+    responder_solicitacao("A rede caiu", cliente, executor=executor, historico=historico)
+    resposta = responder_solicitacao("VPN", cliente, executor=executor, historico=historico)
+
+    assert resposta == "A VPN está instável."
+    mensagens = cliente.requisicoes[2]["messages"]
+    assert mensagens[1]["content"] == "A rede caiu"
+    assert mensagens[-1]["content"] == "VPN"
+    assert mensagens[-2].content == "Qual serviço: internet ou VPN?"
+
+
+def test_limite_nao_deixa_chamada_sem_resultado_no_historico(banco):
+    from tools import ExecutorFerramentas
+
+    historico = []
+    repeticao = resposta_modelo(chamadas=[("consultar_status_servico", {"servico": "vpn"})])
+    cliente = ClienteFalso([repeticao] * MAX_RODADAS)
+
+    responder_solicitacao("VPN caiu", cliente, executor=ExecutorFerramentas(banco), historico=historico)
+
+    assert historico[-1]["role"] == "assistant"
+    assert "limite de cinco rodadas" in historico[-1]["content"]
+    assert historico[-2]["role"] == "tool"

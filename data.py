@@ -63,3 +63,26 @@ CHAMADOS = [
         "resumo": "Usuário relata dificuldade individual para configurar o e-mail.",
     },
 ]
+
+# Nomes alternativos podem apontar para mais de um serviço. Ex.: "rede".
+ALIASES_SERVICOS = {
+    "acesso remoto": ("vpn",),
+    "rede privada virtual": ("vpn",),
+    "e-mail": ("email",),
+    "email corporativo": ("email",),
+    "e-mail corporativo": ("email",),
+    "correio eletrônico": ("email",),
+    "sistema de gestão": ("erp",),
+    "conexão internet": ("internet",),
+    "rede": ("vpn", "internet"),
+}
+
+# Classificação dos registros da versão 0.1 baseada nos resumos originais.
+CLASSIFICACAO_INICIAL = {
+    "CH-1001": ("falha_acesso", "geral"),
+    "CH-1002": ("intermitencia", "geral"),
+    "CH-1003": ("intermitencia", "setor:financeiro"),
+    "CH-1004": ("configuracao", "individual"),
+    "CH-1005": ("indisponibilidade", "geral"),
+    "CH-1006": ("configuracao", "individual"),
+}

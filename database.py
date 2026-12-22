@@ -1,0 +1,150 @@
+"""Conexões, migração inicial e transações do banco local do ResolveAI."""
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+from data import ALIASES_SERVICOS, CHAMADOS, CLASSIFICACAO_INICIAL, SERVICOS
+from normalizacao import normalizar_texto
+
+BANCO_PADRAO = Path(__file__).with_name("resolveai.db")
+VERSAO_SCHEMA = 1
+
+SCHEMA = (
+    """
+    CREATE TABLE servicos (
+        nome TEXT PRIMARY KEY,
+        status TEXT NOT NULL CHECK (status IN ('operacional', 'instavel', 'indisponivel')),
+        detalhes TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE aliases_servicos (
+        alias TEXT NOT NULL,
+        servico TEXT NOT NULL REFERENCES servicos(nome),
+        PRIMARY KEY (alias, servico)
+    )
+    """,
+    """
+    CREATE TABLE chamados (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        servico TEXT NOT NULL REFERENCES servicos(nome),
+        status TEXT NOT NULL CHECK (status IN ('aberto', 'em_atendimento', 'resolvido')),
+        prioridade TEXT NOT NULL CHECK (prioridade IN ('baixa', 'media', 'alta')),
+        resumo TEXT NOT NULL CHECK (length(trim(resumo)) BETWEEN 1 AND 500),
+        resumo_normalizado TEXT NOT NULL,
+        tipo TEXT NOT NULL CHECK (tipo IN (
+            'falha_acesso', 'intermitencia', 'indisponibilidade',
+            'configuracao', 'desempenho', 'erro_aplicacao', 'outro'
+        )),
+        escopo TEXT NOT NULL CHECK (length(escopo) > 0),
+        criado_em TEXT,
+        autor TEXT
+    )
+    """,
+    """
+    CREATE UNIQUE INDEX incidente_ativo_unico
+    ON chamados (servico, tipo, escopo)
+    WHERE status IN ('aberto', 'em_atendimento')
+    """,
+    """
+    CREATE UNIQUE INDEX resumo_ativo_unico
+    ON chamados (servico, escopo, resumo_normalizado)
+    WHERE status IN ('aberto', 'em_atendimento')
+    """,
+    """
+    CREATE TABLE observacoes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        chamado_id INTEGER NOT NULL REFERENCES chamados(id),
+        texto TEXT NOT NULL CHECK (length(trim(texto)) BETWEEN 1 AND 2000),
+        autor TEXT NOT NULL,
+        criado_em TEXT NOT NULL,
+        solicitacao_id TEXT NOT NULL,
+        UNIQUE (chamado_id, solicitacao_id, texto)
+    )
+    """,
+    """
+    CREATE TABLE auditoria (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        momento TEXT NOT NULL,
+        solicitacao_id TEXT NOT NULL,
+        execucao_id TEXT NOT NULL,
+        usuario TEXT NOT NULL,
+        perfil TEXT NOT NULL,
+        ferramenta TEXT NOT NULL,
+        evento TEXT NOT NULL,
+        argumentos TEXT NOT NULL,
+        codigo_resultado TEXT,
+        chamado_id TEXT
+    )
+    """,
+)
+
+
+def agora_utc() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class BancoDados:
+    def __init__(self, caminho: str | Path | None = None):
+        self.caminho = Path(caminho) if caminho is not None else BANCO_PADRAO
+
+    @contextmanager
+    def transacao(self, *, escrita: bool = False) -> Iterator[sqlite3.Connection]:
+        """Confirma todas as mudanças juntas ou desfaz a transação inteira."""
+        conexao = sqlite3.connect(self.caminho, timeout=5, isolation_level=None)
+        conexao.row_factory = sqlite3.Row
+        try:
+            conexao.execute("PRAGMA foreign_keys = ON")
+            conexao.execute("BEGIN IMMEDIATE" if escrita else "BEGIN")
+            yield conexao
+            conexao.commit()
+        except BaseException:
+            conexao.rollback()
+            raise
+        finally:
+            conexao.close()
+
+    def inicializar(self) -> None:
+        """Cria a primeira versão do esquema e importa os dados uma única vez."""
+        with self.transacao(escrita=True) as conexao:
+            versao = conexao.execute("PRAGMA user_version").fetchone()[0]
+            if versao == VERSAO_SCHEMA:
+                return
+            if versao != 0:
+                raise RuntimeError(f"Versão de banco de dados não suportada: {versao}.")
+
+            for comando in SCHEMA:
+                conexao.execute(comando)
+
+            for nome, dados in SERVICOS.items():
+                conexao.execute(
+                    "INSERT INTO servicos (nome, status, detalhes) VALUES (?, ?, ?)",
+                    (nome, dados["status"], dados["detalhes"]),
+                )
+
+            for alias, servicos in ALIASES_SERVICOS.items():
+                for servico in servicos:
+                    conexao.execute(
+                        "INSERT INTO aliases_servicos (alias, servico) VALUES (?, ?)",
+                        (normalizar_texto(alias), servico),
+                    )
+
+            for chamado in CHAMADOS:
+                tipo, escopo = CLASSIFICACAO_INICIAL[chamado["id"]]
+                conexao.execute(
+                    """
+                    INSERT INTO chamados (
+                        id, servico, status, prioridade, resumo, resumo_normalizado, tipo, escopo
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        int(chamado["id"].removeprefix("CH-")),
+                        chamado["servico"], chamado["status"], chamado["prioridade"],
+                        chamado["resumo"], normalizar_texto(chamado["resumo"]), tipo, escopo,
+                    ),
+                )
+
+            conexao.execute("PRAGMA user_version = 1")
