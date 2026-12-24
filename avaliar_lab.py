@@ -15,6 +15,7 @@ from avaliar import avaliar_resultado, consolidar, salvar
 from database import BancoDados
 from embeddings import EmbeddingOllama
 from infraestrutura_real import InfraestruturaReal
+from cliente_mcp import InfraestruturaMCP
 from investigacao import investigar
 from laboratorio.operar import DockerLaboratorio, ErroLaboratorio, PASTA_LAB, consultar_estado
 from laboratorio.testar_lab import consultar_metricas
@@ -85,6 +86,7 @@ def avaliar_caso(resultado, esperado: dict, observacao: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Avaliar N2 contra falhas reais do laboratório isolado")
     parser.add_argument("--saida", type=Path, default=PASTA_LAB / "resultados")
+    parser.add_argument("--transporte", choices=("local", "mcp"), default="local")
     args = parser.parse_args()
     args.saida.mkdir(parents=True, exist_ok=True)
     destino = args.saida / f"n2-real-{datetime.now(timezone.utc):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
@@ -103,7 +105,7 @@ def main() -> int:
             provedor = EmbeddingOllama()
             indexar_documentos(banco, provedor)
             executor = ExecutorFerramentas(banco, ContextoUsuario("avaliacao-real", "consulta"),
-                                           provedor_embeddings=provedor, infraestrutura_real=InfraestruturaReal())
+                                           provedor_embeddings=provedor, infraestrutura_real=InfraestruturaMCP() if args.transporte == "mcp" else InfraestruturaReal())
             for esperado in CENARIOS:
                 if esperado["categoria"] == "normal":
                     docker.restaurar()
@@ -129,7 +131,7 @@ def main() -> int:
         salvar(destino, casos)
         arquivo = destino.with_suffix(".json")
         relatorio = json.loads(arquivo.read_text(encoding="utf-8"))
-        relatorio.update({"restauracao": restauracao, "erro_execucao": erro_execucao})
+        relatorio.update({"transporte": args.transporte, "restauracao": restauracao, "erro_execucao": erro_execucao})
         arquivo.write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Relatório: {arquivo}", flush=True)
     print(json.dumps(consolidar(casos), ensure_ascii=False, indent=2), flush=True)

@@ -1,6 +1,82 @@
-# ResolveAI 0.6.1 — Auditoria de fundamentação e avaliação N2
+# ResolveAI 0.7 — Integração MCP, investigação N2 e auditoria
 
 Agente de suporte técnico N1, gerenciamento de incidentes, recuperação de documentação técnica e investigação N2 em um ambiente simulado ou no laboratório local Horizonte. Usa Python, LangGraph, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local. O laboratório real utiliza FastAPI, PostgreSQL, Docker Compose e Prometheus.
+
+## V0.7 — Integração MCP (Model Context Protocol)
+
+O ResolveAI é o host de um cliente MCP local; o servidor disponibiliza somente
+três ferramentas de leitura do observador. O LangGraph, o executor de
+ferramentas e as regras de diagnóstico continuam responsáveis pelas decisões.
+
+```mermaid
+flowchart TD
+    G["LangGraph: investigação N2"] --> E["Executor: validação, permissão e auditoria"]
+    E --> T{"Transporte do laboratório"}
+    T -->|local, padrão| R["InfraestruturaReal"]
+    T -->|MCP| C["ClienteMCP: initialize, list_tools, call_tool"]
+    C -->|stdio| S["Servidor MCP: catálogo somente leitura"]
+    S --> R
+    R --> O["Observador HTTP do laboratório"]
+    E --> D["SQLite e RAG locais"]
+```
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `servidor_mcp.py` | Servidor SDK MCP via stdio; reutiliza `InfraestruturaReal` |
+| `cliente_mcp.py` | Descoberta, verificação de catálogo, prazo e adaptação do retorno |
+| `contrato_mcp.py` | Esquemas fechados e validação de evidências em ambas as pontas |
+| `avaliacao_mcp.py` | Comparação de transporte com modelo e embeddings de teste fixos |
+| `tests/test_mcp.py` | Protocolo real, recusas, timeout e investigação completa sem Ollama |
+
+O servidor anuncia `consultar_status_servico` (erp, banco_erp ou todos),
+`consultar_logs` e `consultar_metricas` (erp ou banco_erp). Não recebe URLs,
+credenciais, comandos de shell ou operações de escrita. A topologia de
+dependências continua local, mas todos os estados observados são obtidos
+pelo transporte selecionado. A auditoria identifica `LAB-REAL-MCP` nas
+sessões MCP e `LAB-REAL` no modo HTTP. Checkpoints preservam o transporte.
+
+O cliente inicia um subprocesso local por consulta e realiza handshake,
+descoberta e chamada; isso privilegia isolamento e simplicidade nesta versão,
+com custo de latência. Um catálogo diferente ou evidência inválida é recusado.
+Indisponibilidade não gera dados inventados nem fallback automático. O executor
+continua aplicando os limites globais N2. MCP não substitui autenticação
+empresarial: o servidor é destinado a subprocessos locais confiáveis, sem
+porta de rede exposta. Chamadas externas diretas ao servidor não passam pela
+auditoria do ResolveAI.
+
+### Experimentar a V0.7
+
+Instale também as dependências novas no mesmo ambiente virtual. O teste
+controlado não requer Docker, Ollama nem modelos baixados:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -c "from cliente_mcp import ClienteMCP; print(ClienteMCP().descobrir())"
+.\.venv\Scripts\python.exe avaliacao_mcp.py --saida avaliacao/comparacao_v07_mcp.json
+```
+
+Para usar o laboratório real, inicie Docker Desktop e Ollama, indexe a
+documentação e execute:
+
+```powershell
+.\.venv\Scripts\python.exe -m laboratorio.operar iniciar
+.\.venv\Scripts\python.exe main.py --modo n2 --infraestrutura real --transporte mcp --perfil consulta
+```
+
+Relato de exemplo: "Usuários não conseguem consultar pedidos no ERP."
+O modo local anterior continua disponível com `--transporte local` ou
+sem informar o argumento. Uma sessão já iniciada deve ser retomada com
+o transporte original. Para comparar no Docker com o mesmo modelo:
+
+```powershell
+.\.venv\Scripts\python.exe avaliar_lab.py --transporte local
+.\.venv\Scripts\python.exe avaliar_lab.py --transporte mcp
+```
+
+Consulte o [relatório V0.7](avaliacao/RELATORIO_V07.md) para resultados,
+metodologia e limitações, e o [SDK oficial de Python](https://github.com/modelcontextprotocol/python-sdk)
+para os métodos do protocolo.
 
 ## Executar no Windows
 

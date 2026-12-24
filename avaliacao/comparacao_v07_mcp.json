@@ -1,0 +1,2840 @@
+{
+  "ambiente": "fixture HTTP local; MCP stdio real; modelo e embeddings fixos",
+  "comparador": "HTTP direto preservado da V0.6.1, no grafo atual",
+  "acertos": 4,
+  "total": 4,
+  "media_local_ms": 44.19,
+  "media_mcp_ms": 1929.22,
+  "casos": [
+    {
+      "caso": "normal",
+      "acerto": true,
+      "mesmas_evidencias": true,
+      "rotas_observador": [
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas",
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas"
+      ],
+      "local": {
+        "transporte": "local",
+        "latencia_ms": 57.18,
+        "causa": null,
+        "estado": "inconclusiva",
+        "causa_evidencias": [],
+        "rodadas": 2,
+        "afetados": [],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 200,
+            "duracao_ms": 15
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:23.865858+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-5b47c7de73166b60",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 15 ms, HTTP 200",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 200,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 0,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 2.95,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.93,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 2.45,
+            "evidencias": [
+              "LOG-LIVE-5b47c7de73166b60"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.75,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.43,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.5,
+            "evidencias": []
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.46,
+            "evidencias": []
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "argumentos": {
+              "consulta": "ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.37,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 2.5727480001478398
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 1.560678000032567
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"LOG-LIVE-5b47c7de73166b60\"]",
+            "duracao_ms": 1.9568780001009145
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 1.4655550000952644
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 1.1051599999518658
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.4141360000176064
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.26027299986708385
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.21440399996208725
+          }
+        ]
+      },
+      "mcp": {
+        "transporte": "mcp",
+        "latencia_ms": 1925.82,
+        "causa": null,
+        "estado": "inconclusiva",
+        "causa_evidencias": [],
+        "rodadas": 2,
+        "afetados": [],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 200,
+            "duracao_ms": 15
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:24.919124+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-5b47c7de73166b60",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 15 ms, HTTP 200",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 200,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 0,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:22.435188+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 536.83,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 451.0,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 427.27,
+            "evidencias": [
+              "LOG-LIVE-5b47c7de73166b60"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 461.53,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.09,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.49,
+            "evidencias": []
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.38,
+            "evidencias": []
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "argumentos": {
+              "consulta": "ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.41,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 535.4753439999058
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 450.47391599996445
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"LOG-LIVE-5b47c7de73166b60\"]",
+            "duracao_ms": 426.61801100007324
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 460.9153570002036
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.767299000017374
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.37910300011390063
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_alteracoes_recentes",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.2183500000683125
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_incidentes_semelhantes",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.2456210002037551
+          }
+        ]
+      }
+    },
+    {
+      "caso": "banco",
+      "acerto": true,
+      "mesmas_evidencias": true,
+      "rotas_observador": [
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas",
+        "/logs",
+        "/metricas",
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas",
+        "/logs",
+        "/metricas"
+      ],
+      "local": {
+        "transporte": "local",
+        "latencia_ms": 46.38,
+        "causa": "banco_erp_indisponivel",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-079b7b5f586aa653",
+          "MET-LIVE-SONDA_POSTGRES_UP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO",
+          "STS-LIVE-ERP"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "banco_erp",
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 503,
+            "duracao_ms": 4000
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:26.259082+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "indisponivel",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-079b7b5f586aa653",
+            "tipo": "log",
+            "servico": "banco_erp",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "codigo": "DB_OPERATION_FAILED",
+            "mensagem": "ERP registrou falha na operação de consulta ao PostgreSQL.",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_POSTGRES_UP",
+            "tipo": "metrica",
+            "servico": "banco_erp",
+            "nome": "sonda_postgres_up",
+            "valor": 0,
+            "unidade": "booleano",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "LOG-LIVE-1208163a98686b99",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 4000 ms, HTTP 503",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 503,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 4.0,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 4.0,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 100,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 2.28,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.75,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "banco_erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "banco_erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.77,
+            "evidencias": [
+              "LOG-LIVE-079b7b5f586aa653"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "banco_erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "banco_erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.48,
+            "evidencias": [
+              "MET-LIVE-SONDA_POSTGRES_UP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.3,
+            "evidencias": [
+              "LOG-LIVE-1208163a98686b99"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.32,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 0.93,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.44,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 1.945570000088992
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 1.4283190000696777
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"LOG-LIVE-079b7b5f586aa653\"]",
+            "duracao_ms": 1.4839629998277815
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"MET-LIVE-SONDA_POSTGRES_UP\"]",
+            "duracao_ms": 1.240655000174229
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"LOG-LIVE-1208163a98686b99\"]",
+            "duracao_ms": 1.0669729999790434
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 1.0855410000658594
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.7074489999467914
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.3526929999679851
+          }
+        ]
+      },
+      "mcp": {
+        "transporte": "mcp",
+        "latencia_ms": 2480.28,
+        "causa": "banco_erp_indisponivel",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-079b7b5f586aa653",
+          "MET-LIVE-SONDA_POSTGRES_UP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO",
+          "STS-LIVE-ERP"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "banco_erp",
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 503,
+            "duracao_ms": 4000
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:27.165061+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "indisponivel",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-079b7b5f586aa653",
+            "tipo": "log",
+            "servico": "banco_erp",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "codigo": "DB_OPERATION_FAILED",
+            "mensagem": "ERP registrou falha na operação de consulta ao PostgreSQL.",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_POSTGRES_UP",
+            "tipo": "metrica",
+            "servico": "banco_erp",
+            "nome": "sonda_postgres_up",
+            "valor": 0,
+            "unidade": "booleano",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "LOG-LIVE-1208163a98686b99",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 4000 ms, HTTP 503",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 503,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 4.0,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 4.0,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 100,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:25.228196+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 389.08,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 470.25,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "banco_erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "banco_erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 370.54,
+            "evidencias": [
+              "LOG-LIVE-079b7b5f586aa653"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "banco_erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "banco_erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 475.22,
+            "evidencias": [
+              "MET-LIVE-SONDA_POSTGRES_UP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 379.99,
+            "evidencias": [
+              "LOG-LIVE-1208163a98686b99"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 353.72,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.11,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.48,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 388.5060400000384
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 469.73934599986933
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"LOG-LIVE-079b7b5f586aa653\"]",
+            "duracao_ms": 369.96062000002894
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"MET-LIVE-SONDA_POSTGRES_UP\"]",
+            "duracao_ms": 474.3662040000345
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"LOG-LIVE-1208163a98686b99\"]",
+            "duracao_ms": 379.4099690001076
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 353.06744099989373
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.8897039999737899
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.35940299994763336
+          }
+        ]
+      }
+    },
+    {
+      "caso": "latencia",
+      "acerto": true,
+      "mesmas_evidencias": true,
+      "rotas_observador": [
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas",
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas"
+      ],
+      "local": {
+        "transporte": "local",
+        "latencia_ms": 36.85,
+        "causa": "processamento_lento_erp",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-eb85c47b2e01c47a",
+          "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+          "STS-LIVE-ERP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 200,
+            "duracao_ms": 810
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:29.197116+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-fb8ce24339ce63f3",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 810 ms, HTTP 200",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "LOG-LIVE-eb85c47b2e01c47a",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "codigo": "APPLICATION_PROCESSING_SLOW",
+            "mensagem": "APPLICATION_PROCESSING_SLOW: 810 ms",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 200,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.81,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.81,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 0,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.94,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.52,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.57,
+            "evidencias": [
+              "LOG-LIVE-fb8ce24339ce63f3",
+              "LOG-LIVE-eb85c47b2e01c47a"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.7,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.28,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.43,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 1.7018219998590212
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 1.2870149998889246
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"LOG-LIVE-fb8ce24339ce63f3\", \"LOG-LIVE-eb85c47b2e01c47a\"]",
+            "duracao_ms": 1.2452119999579736
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 1.430591999906028
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.9739820000049804
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.34236800001963275
+          }
+        ]
+      },
+      "mcp": {
+        "transporte": "mcp",
+        "latencia_ms": 1715.0,
+        "causa": "processamento_lento_erp",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-eb85c47b2e01c47a",
+          "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+          "STS-LIVE-ERP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 200,
+            "duracao_ms": 810
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:30.144272+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-fb8ce24339ce63f3",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 810 ms, HTTP 200",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "LOG-LIVE-eb85c47b2e01c47a",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "codigo": "APPLICATION_PROCESSING_SLOW",
+            "mensagem": "APPLICATION_PROCESSING_SLOW: 810 ms",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 200,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.81,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.81,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 0,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:28.172066+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 449.01,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 455.41,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 383.45,
+            "evidencias": [
+              "LOG-LIVE-fb8ce24339ce63f3",
+              "LOG-LIVE-eb85c47b2e01c47a"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 392.28,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.03,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.39,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 448.32823000001554
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 454.83792599998196
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"LOG-LIVE-fb8ce24339ce63f3\", \"LOG-LIVE-eb85c47b2e01c47a\"]",
+            "duracao_ms": 382.83403900004487
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 391.71762399996624
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.8140109998748812
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.31515599994236254
+          }
+        ]
+      }
+    },
+    {
+      "caso": "erro_http",
+      "acerto": true,
+      "mesmas_evidencias": true,
+      "rotas_observador": [
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas",
+        "/estado",
+        "/estado",
+        "/logs",
+        "/metricas"
+      ],
+      "local": {
+        "transporte": "local",
+        "latencia_ms": 36.35,
+        "causa": "erro_http_erp",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-fed2e27bef6a72f5",
+          "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+          "STS-LIVE-ERP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 500,
+            "duracao_ms": 15
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:31.370849+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-55ba1d7cd4b55189",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 15 ms, HTTP 500",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "LOG-LIVE-fed2e27bef6a72f5",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "codigo": "HTTP_INTERNAL_ERROR",
+            "mensagem": "ERP registrou erro interno: HTTP_INTERNAL_ERROR.",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 500,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 100,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.98,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 2.04,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.39,
+            "evidencias": [
+              "LOG-LIVE-55ba1d7cd4b55189",
+              "LOG-LIVE-fed2e27bef6a72f5"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 1.7,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 0.97,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.38,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 1.712967999992543
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 1.7413919999853533
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"LOG-LIVE-55ba1d7cd4b55189\", \"LOG-LIVE-fed2e27bef6a72f5\"]",
+            "duracao_ms": 1.1134730000321724
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 1.4664359998732834
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.7693229999858886
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL",
+            "referencias": "[]",
+            "duracao_ms": 0.30717499998900166
+          }
+        ]
+      },
+      "mcp": {
+        "transporte": "mcp",
+        "latencia_ms": 1595.77,
+        "causa": "erro_http_erp",
+        "estado": "confirmada",
+        "causa_evidencias": [
+          "LOG-LIVE-fed2e27bef6a72f5",
+          "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+          "STS-LIVE-ERP",
+          "STS-LIVE-BANCO_ERP",
+          "DEP-LIVE-ERP-BANCO"
+        ],
+        "rodadas": 2,
+        "afetados": [
+          "erp"
+        ],
+        "falhas": [],
+        "evidencias": [
+          {
+            "id": "STS-LIVE-ERP",
+            "tipo": "status",
+            "servico": "erp",
+            "status": "instavel",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "sonda-observador",
+            "status_http": 500,
+            "duracao_ms": 15
+          },
+          {
+            "id": "DEP-LIVE-ERP-BANCO",
+            "tipo": "dependencia",
+            "servico": "erp",
+            "depende_de": "banco_erp",
+            "horario": "2026-12-24T21:39:32.200041+00:00",
+            "fonte": "topologia-compose"
+          },
+          {
+            "id": "STS-LIVE-BANCO_ERP",
+            "tipo": "status",
+            "servico": "banco_erp",
+            "status": "operacional",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "sonda-observador"
+          },
+          {
+            "id": "LOG-LIVE-55ba1d7cd4b55189",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "codigo": "HTTP_REQUEST",
+            "mensagem": "HTTP_REQUEST: 15 ms, HTTP 500",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "LOG-LIVE-fed2e27bef6a72f5",
+            "tipo": "log",
+            "servico": "erp",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "codigo": "HTTP_INTERNAL_ERROR",
+            "mensagem": "ERP registrou erro interno: HTTP_INTERNAL_ERROR.",
+            "fonte": "erp-jsonl",
+            "request_id": "req-teste"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_status_http",
+            "valor": 500,
+            "unidade": "codigo_http",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "sonda_erp_duracao_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-sonda"
+          },
+          {
+            "id": "MET-LIVE-ERP_LATENCIA_P95_SEG",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "erp_latencia_p95_seg",
+            "valor": 0.015,
+            "unidade": "segundos",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          },
+          {
+            "id": "MET-LIVE-TAXA_ERROS_5XX_PCT",
+            "tipo": "metrica",
+            "servico": "erp",
+            "nome": "taxa_erros_5xx_pct",
+            "valor": 100,
+            "unidade": "percentual",
+            "horario": "2026-12-24T21:39:30.345760+00:00",
+            "fonte": "prometheus-erp",
+            "janela_segundos": 30
+          }
+        ],
+        "fontes_rag": [
+          {
+            "id": "KB-ERP#001",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de acesso ou erro de login",
+            "texto": "**Sintomas:** a página de autenticação do ERP não abre, retorna erro ao entrar ou informa que o usuário não tem acesso.\n\n**Diagnóstico:** consulte o status do ERP e verifique se existem chamados ativos. Confirme se a rede corporativa está acessível, se o endereço é o portal oficial e se a falha afeta outros usuários. Anote a mensagem de erro sem coletar senhas.\n\n**Orientação N1:** teste o acesso ao ERP em uma nova janela do navegador corporativo. Confirme a conta utilizada e se o problema também acontece após novo login. Caso o acesso seja negado ou haja suspeita de falta de permissão, encaminhe ao responsável pelo ERP; alterações de perfil exigem autorização.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#002",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Lentidão ou erro durante uma operação",
+            "texto": "**Sintomas:** o ERP abre, mas consultas ou telas demoram, retornam erro de processamento ou não carregam resultados.\n\n**Diagnóstico:** identifique o módulo afetado, o horário, o código de erro e se o problema ocorre para outros usuários. Verifique a disponibilidade do serviço e os incidentes abertos.\n\n**Orientação N1:** tente recarregar uma tela de consulta quando não existir uma operação de escrita em andamento. Se a falha ocorrer durante uma gravação, verifique primeiro se o registro foi concluído. Evite reenviar pedidos, lançamentos ou transações sem verificar o resultado, pois isso pode duplicar dados. Encaminhe falhas persistentes ao N2 com o contexto registrado.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          },
+          {
+            "id": "KB-ERP#003",
+            "documento": "KB-ERP",
+            "titulo": "Manual técnico do ERP corporativo",
+            "servico": "erp",
+            "caminho": "conhecimento/erp.md",
+            "secao": "Falha de permissão em um módulo",
+            "texto": "**Sintomas:** o usuário autentica no ERP, porém recebe mensagem de acesso restrito ao abrir uma funcionalidade específica.\n\n**Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.\n\n**Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.",
+            "versao": "e3bd22701c885c32ab1825814c769c4e34d6b05b3c21ff8e7f214ac30e4b0990",
+            "similaridade": 1.0
+          }
+        ],
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 401.89,
+            "evidencias": [
+              "STS-LIVE-ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 387.92,
+            "evidencias": [
+              "STS-LIVE-ERP",
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 381.98,
+            "evidencias": [
+              "LOG-LIVE-55ba1d7cd4b55189",
+              "LOG-LIVE-fed2e27bef6a72f5"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 389.95,
+            "evidencias": [
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "MET-LIVE-ERP_LATENCIA_P95_SEG",
+              "MET-LIVE-TAXA_ERROS_5XX_PCT"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "ERP: ERP apresenta erro ou lentidão"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 1.07,
+            "evidencias": [
+              "KB-ERP#001",
+              "KB-ERP#002",
+              "KB-ERP#003"
+            ]
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "argumentos": {
+              "servico": "erp"
+            },
+            "origem": "cobertura_evidencias",
+            "servico_resolvido": "erp",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 0.42,
+            "evidencias": []
+          }
+        ],
+        "auditoria": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_status_servico",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\"]",
+            "duracao_ms": 401.38461800006553
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_dependencias",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"STS-LIVE-ERP\", \"DEP-LIVE-ERP-BANCO\", \"STS-LIVE-BANCO_ERP\"]",
+            "duracao_ms": 387.3721019999721
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"LOG-LIVE-55ba1d7cd4b55189\", \"LOG-LIVE-fed2e27bef6a72f5\"]",
+            "duracao_ms": 381.43347499999436
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"MET-LIVE-SONDA_ERP_STATUS_HTTP\", \"MET-LIVE-SONDA_ERP_DURACAO_SEG\", \"MET-LIVE-ERP_LATENCIA_P95_SEG\", \"MET-LIVE-TAXA_ERROS_5XX_PCT\"]",
+            "duracao_ms": 389.34338499984733
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[\"KB-ERP#001\", \"KB-ERP#002\", \"KB-ERP#003\"]",
+            "duracao_ms": 0.8465889998205967
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "solicitada",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": null,
+            "duracao_ms": null
+          },
+          {
+            "ferramenta": "buscar_chamados_abertos",
+            "evento": "sucesso",
+            "cenario": "LAB-REAL-MCP",
+            "referencias": "[]",
+            "duracao_ms": 0.33843100004560256
+          }
+        ]
+      }
+    }
+  ]
+}

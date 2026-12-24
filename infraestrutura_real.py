@@ -111,13 +111,15 @@ class InfraestruturaReal:
     def consultar_dependencias(self, servico: str) -> dict:
         codigo = self.resolver_servico(servico)
         dependencias = ["banco_erp"] if codigo == "erp" else []
-        # A topologia é conhecida da configuração Compose; os estados vêm do observador.
-        dados = self._consultar("/estado")
-        evidencias = [self._status(codigo, dados)]
+        # A topologia é conhecida do Compose. Use a consulta pública de status para
+        # preservar a mesma fonte de evidências no transporte HTTP ou MCP.
+        status = self.consultar_status_servico("todos" if dependencias else codigo)
+        por_servico = {e["servico"]: e for e in status["evidencias"]}
+        evidencias = [por_servico[codigo]]
         for dependencia in dependencias:
             evidencias.append({"id": "DEP-LIVE-ERP-BANCO", "tipo": "dependencia", "servico": codigo,
                                "depende_de": dependencia, "horario": self.instante, "fonte": "topologia-compose"})
-            evidencias.append(self._status(dependencia, dados))
+            evidencias.append(por_servico[dependencia])
         return {"ok": True, "servico": codigo, "dependencias": dependencias, "evidencias": evidencias}
 
     def consultar_logs(self, servico: str) -> dict:

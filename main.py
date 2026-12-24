@@ -10,6 +10,7 @@ from pathlib import Path
 from autorizacao import ContextoUsuario, PERMISSOES, PropostaEscrita
 from database import BancoDados
 from infraestrutura_real import InfraestruturaReal
+from cliente_mcp import InfraestruturaMCP
 from simulador import InfraestruturaSimulada, catalogo_cenarios
 from tools import ExecutorFerramentas
 from escritas import proposta_de_dados
@@ -66,12 +67,13 @@ def concluir_pendencias(sessao: SessaoGrafo, resultado: dict) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ResolveAI 0.6.1 - Orquestração N1 e N2 com LangGraph")
+    parser = argparse.ArgumentParser(description="ResolveAI 0.7 - Orquestração N1 e N2 com LangGraph")
     parser.add_argument("--perfil", choices=tuple(PERMISSOES), default="operador_n1", help="Permissão local de laboratório, selecionada pelo operador.")
     parser.add_argument("--banco", type=Path, help="Caminho opcional para um banco SQLite.")
     parser.add_argument("--modo", choices=("n1", "n2", "auto"), help="Modo de atendimento (padrão: n1).")
     parser.add_argument("--cenario", help="Identificador de cenário N2, como CEN-001.")
     parser.add_argument("--infraestrutura", choices=("simulada", "real"), help="Fonte de evidências N2.")
+    parser.add_argument("--transporte", choices=("local", "mcp"), help="Transporte do laboratório real (padrão: local).")
     parser.add_argument("--thread", help="Identificador de uma sessão existente para continuar.")
     parser.add_argument("--listar-cenarios", action="store_true", help="Lista os cenários simulados.")
     opcoes = parser.parse_args()
@@ -80,6 +82,7 @@ def main() -> None:
         for cenario in catalogo_cenarios():
             print(f"{cenario['id']} — {cenario['relato']}")
         return
+    fontes_reais = {"local": InfraestruturaReal.id, "mcp": InfraestruturaMCP.id}
     contexto = ContextoUsuario(getuser(), opcoes.perfil)
     banco = BancoDados(opcoes.banco)
     try:
@@ -93,24 +96,29 @@ def main() -> None:
                 raise ErroSessao("O modo precisa corresponder à sessão original.")
             if opcoes.cenario and opcoes.cenario.upper() != fonte:
                 raise ErroSessao("O cenário precisa corresponder à sessão original.")
-            if opcoes.infraestrutura and opcoes.infraestrutura != ("real" if fonte == InfraestruturaReal.id else "simulada" if fonte else None):
+            if opcoes.infraestrutura and opcoes.infraestrutura != ("real" if fonte in fontes_reais.values() else "simulada" if fonte else None):
                 raise ErroSessao("A infraestrutura precisa corresponder à sessão original.")
+            if opcoes.transporte and fonte != fontes_reais[opcoes.transporte]:
+                raise ErroSessao("O transporte precisa corresponder à sessão original.")
         else:
+            if opcoes.transporte and opcoes.infraestrutura != "real":
+                parser.error("--transporte exige --infraestrutura real.")
             if modo == "n1" and (opcoes.cenario or opcoes.infraestrutura):
                 parser.error("Use --modo n2 ou --modo auto para selecionar uma infraestrutura.")
             if opcoes.cenario and opcoes.infraestrutura == "real":
                 parser.error("A infraestrutura real não usa identificadores de cenários simulados.")
             if opcoes.infraestrutura == "real":
-                fonte = InfraestruturaReal.id
+                fonte = fontes_reais[opcoes.transporte or "local"]
             elif opcoes.cenario or opcoes.infraestrutura == "simulada" or modo == "n2":
                 fonte = opcoes.cenario or "CEN-001"
         n1 = ExecutorFerramentas(banco, contexto, solicitar_confirmacao) if modo in {"n1", "auto"} else None
-        simulador = InfraestruturaSimulada.carregar(fonte) if fonte and fonte != InfraestruturaReal.id else None
-        infraestrutura_real = InfraestruturaReal() if fonte == InfraestruturaReal.id else None
+        simulador = InfraestruturaSimulada.carregar(fonte) if fonte and fonte not in fontes_reais.values() else None
+        infraestrutura_real = (InfraestruturaMCP() if fonte == InfraestruturaMCP.id else
+                               InfraestruturaReal() if fonte == InfraestruturaReal.id else None)
         n2 = ExecutorFerramentas(banco, contexto, simulador=simulador, infraestrutura_real=infraestrutura_real) if fonte else None
         contexto_grafo = ContextoGrafo(n1, n2, ao_executar_ferramenta=mostrar_ferramenta)
         with SessaoGrafo(contexto_grafo, modo, thread_id=opcoes.thread) as sessao:
-            print(f"ResolveAI 0.6.1 | Modo {modo.upper()} | Perfil local: {contexto.perfil}")
+            print(f"ResolveAI 0.7 | Modo {modo.upper()} | Perfil local: {contexto.perfil}")
             print("Permissões escolhidas no terminal para o laboratório. Autenticação empresarial ausente.")
             print(f"Sessão: {sessao.thread_id}")
             print(f"Para reabrir: main.py --thread {sessao.thread_id}")
@@ -118,7 +126,7 @@ def main() -> None:
                 print(f"Cenário {simulador.id}: {simulador.relato}")
                 print("Digite 'investigar' para usar o relato do cenário.")
             elif infraestrutura_real:
-                print("Monitoramento ERP e PostgreSQL local.")
+                print(f"Monitoramento ERP e PostgreSQL | transporte: {'MCP' if fonte == InfraestruturaMCP.id else 'HTTP local'}")
             try:
                 if sessao.estado().next:
                     print("Retomando a execução anterior...", flush=True)
