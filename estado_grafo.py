@@ -38,7 +38,9 @@ class EstadoGrafo(TypedDict, total=False):
     sintetizado: bool
     proposta: dict | None
     operacao: dict | None
+    texto_sistema: bool
     texto: str | None
+    instante_validacao: str
     diagnostico: dict | None
     resposta: str
     proximo: str

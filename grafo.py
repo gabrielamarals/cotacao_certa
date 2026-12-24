@@ -19,6 +19,7 @@ from embeddings import EmbeddingOllama
 from escritas import EscritasDuraveis, chave_operacao, resultado_erro
 from estado_grafo import ContextoGrafo, EstadoGrafo, mensagem_serializavel, mensagens_ollama
 from incidentes import ErroIncidente
+from procedimentos import filtrar_recuperacao, fontes_revisadas
 from investigacao import (MAX_CHAMADAS_N2, MAX_RODADAS_N2, MODELO, PROMPT_N2, PROMPT_N2_REAL,
                           PlanoConsultas, _chat, _codigo_falha)
 
@@ -53,6 +54,25 @@ def reservar(estado: EstadoGrafo, contexto: ContextoGrafo, campo: Literal["rodad
 
 def _restante(estado):
     return estado["prazo"] - time() if estado.get("rota") == "n2" else 120
+
+
+def _mensagens_modelo(estado):
+    """Um histórico da V0.6 pode conter texto bruto de documentos ainda não revisados."""
+    mensagens = []
+    for mensagem in estado["mensagens"]:
+        if mensagem.get("role") == "tool" and mensagem.get("tool_name") == "buscar_documentacao":
+            try:
+                dados = json.loads(mensagem["content"])
+                ids = [f["id"] for f in dados["resultados"]]
+            except (KeyError, TypeError, ValueError):
+                ids = []
+            fontes = fontes_revisadas({k: v for k, v in estado["fontes"].items() if k in ids})
+            dados = {"ok": bool(fontes), "resultados": [
+                {k: f[k] for k in ("id", "servico", "secao")} for f in fontes.values()
+            ]}
+            mensagem = {**mensagem, "content": json.dumps(dados, ensure_ascii=False)}
+        mensagens.append(mensagem)
+    return mensagens_ollama(mensagens)
 
 
 def _chamar_modelo(estado, contexto, **kwargs):
@@ -114,9 +134,10 @@ def suporte_n1(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
     limite = "A investigação atingiu o limite de cinco rodadas. Não foi possível concluir o diagnóstico. Recomendo acionar o suporte."
     contagem = reservar(estado, contexto, "rodadas", MAX_RODADAS)
     if contagem is None:
-        return {"texto": limite, "proximo": "validar_evidencias"}
+        return {"texto": limite, "texto_sistema": True, "proximo": "validar_evidencias"}
+    texto_sistema = True
     try:
-        resposta = _chamar_modelo(estado, contexto, messages=mensagens_ollama(estado["mensagens"]),
+        resposta = _chamar_modelo(estado, contexto, messages=_mensagens_modelo(estado),
                                   tools=contexto.n1.esquemas_disponiveis(), stream=False)
     except (TimeoutError, TimeoutException):
         texto = "O Ollama demorou demais para responder. Tente novamente."
@@ -130,11 +151,12 @@ def suporte_n1(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
         mensagem = resposta.message
         if not mensagem.tool_calls:
             texto = (mensagem.content or "").strip() or "O modelo não apresentou uma resposta."
+            texto_sistema = not bool((mensagem.content or "").strip())
         elif contagem["rodadas"] < MAX_RODADAS and estado["chamadas_usadas"] < MAX_CHAMADAS_N1:
             return {**contagem, **_pendencias(estado, mensagem, "modelo")}
         else:
             texto = limite if contagem["rodadas"] == MAX_RODADAS else "A investigação atingiu o limite de ferramentas. Recomendo acionar o suporte."
-    return {**contagem, "texto": texto, "proximo": "validar_evidencias"}
+    return {**contagem, "texto": texto, "texto_sistema": texto_sistema, "proximo": "validar_evidencias"}
 
 
 def investigacao_n2(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
@@ -145,7 +167,7 @@ def investigacao_n2(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
     if contagem is None:
         return {"proximo": "sintese_n2"}
     try:
-        resposta = _chamar_modelo(estado, contexto, messages=mensagens_ollama(estado["mensagens"]),
+        resposta = _chamar_modelo(estado, contexto, messages=_mensagens_modelo(estado),
                                   tools=contexto.n2.esquemas_disponiveis(), format=PlanoConsultas.model_json_schema(),
                                   stream=False, think=False, options={"temperature": 0, "num_predict": 500, "num_ctx": 4096})
     except (TimeoutError, TimeoutException, ConnectionError, RequestError, ResponseError, ValueError) as erro:
@@ -187,6 +209,8 @@ def despachar(estado: EstadoGrafo):
 def _registrar_resultado(estado, contexto, resultado, duracao=0):
     chamada = estado["pendentes"][0]
     nome, argumentos, origem = chamada["nome"], chamada["argumentos"], chamada["origem"]
+    if nome == "buscar_documentacao":
+        resultado = filtrar_recuperacao(resultado)
     evidencias = resultado.get("evidencias", []) if resultado.get("ok") else []
     trechos = resultado.get("resultados", []) if nome == "buscar_documentacao" and resultado.get("ok") else []
     observacoes = {**estado["observacoes"], **{e["id"]: e for e in evidencias}}
@@ -206,7 +230,10 @@ def _registrar_resultado(estado, contexto, resultado, duracao=0):
                "evidencias": [e["id"] for e in evidencias + trechos]}]
     mensagens, resultados, buscas = list(estado["mensagens"]), list(estado["resultados"]), list(estado["buscas_sem_evidencia"])
     if origem.startswith("modelo"):
-        mensagens.append({"role": "tool", "tool_name": nome, "content": json.dumps(resultado, ensure_ascii=False)})
+        retorno = resultado
+        if nome == "buscar_documentacao":
+            retorno = {"ok": bool(trechos), "resultados": [{k: f[k] for k in ("id", "servico", "secao")} for f in trechos]}
+        mensagens.append({"role": "tool", "tool_name": nome, "content": json.dumps(retorno, ensure_ascii=False)})
     if nome == "buscar_documentacao" and not trechos:
         buscas.append(resultado.get("erro") or "Nenhum trecho atingiu o limite de relevância.")
     elif nome != "buscar_documentacao":
@@ -225,7 +252,7 @@ def _limite_ferramentas(estado, codigo):
         for chamada in estado["pendentes"]:
             mensagens.append({"role": "tool", "tool_name": chamada["nome"], "content": json.dumps({"ok": False, "codigo": codigo})})
     return {"falhas": _falha(estado, codigo), "pendentes": [], "mensagens": mensagens,
-            "texto": "A investigação atingiu o limite de ferramentas. Recomendo acionar o suporte." if estado["rota"] == "n1" else None,
+            "texto_sistema": True, "texto": "A investigação atingiu o limite de ferramentas. Recomendo acionar o suporte." if estado["rota"] == "n1" else None,
             "proximo": "validar_evidencias" if estado["rota"] == "n1" else "sintese_n2"}
 
 
@@ -421,20 +448,25 @@ def validar_evidencias(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
         if estado["texto"] is None:
             return {"proximo": "suporte_n1"}
         texto = _texto_n1(estado)
-        resposta = _fundamentar_resposta(texto, estado["fontes"], estado["buscas_sem_evidencia"], estado["resultados"])
+        resposta = _fundamentar_resposta(
+            texto, estado["fontes"], estado["buscas_sem_evidencia"], estado["resultados"],
+            relato=estado["relato"], texto_sistema=estado.get("texto_sistema", False) or
+            any(nome in ESCRITAS for nome, _ in estado["resultados"]),
+        )
         mensagens = [*estado["mensagens"], {"role": "assistant", "content": resposta}]
         return {"resposta": resposta, "historico": mensagens, "mensagens": mensagens, "proximo": "responder"}
     executor = contexto.n2
     if estado["sintetizado"]:
         proposta = PropostaDiagnostico.model_validate(estado["proposta"]) if estado["proposta"] is not None else None
-        validado = validar_diagnostico(estado["relato"], executor.infraestrutura.instante, estado["observacoes"],
-                                        estado["fontes"], proposta, real=executor.infraestrutura_real is not None)
+        instante = executor.infraestrutura.instante
+        validado = validar_diagnostico(estado["relato"], instante, estado["observacoes"],
+                                        fontes_revisadas(estado["fontes"]), proposta, real=executor.infraestrutura_real is not None)
         falhas = list(estado["falhas"])
         if validado.referencias_invalidas:
             falhas.append("referencias_propostas_invalidas")
         if _restante(estado) <= 0 and "limite_tempo" not in falhas:
             falhas.append("limite_tempo")
-        return {"diagnostico": validado.diagnostico, "falhas": falhas,
+        return {"diagnostico": validado.diagnostico, "instante_validacao": instante, "falhas": falhas,
                 "resposta": formatar_diagnostico(validado.diagnostico), "proximo": "responder"}
     if _restante(estado) <= 0 or estado["chamadas_usadas"] >= MAX_CHAMADAS_N2:
         return {"falhas": _falha(estado, "limite_tempo" if _restante(estado) <= 0 else "limite_chamadas"), "proximo": "sintese_n2"}
@@ -469,7 +501,7 @@ def sintese_n2(estado: EstadoGrafo, runtime: Runtime[ContextoGrafo]):
             "Catálogo de causas: " + json.dumps({k: v.descricao for k, v in regras.items()}, ensure_ascii=False)
         )},
         {"role": "user", "content": json.dumps({"relato": estado["relato"], "observacoes": list(estado["observacoes"].values()),
-            "documentacao": [{"id": f["id"], "secao": f["secao"], "texto": f["texto"]} for f in estado["fontes"].values()]}, ensure_ascii=False)},
+            "documentacao": [{"id": f["id"], "secao": f["secao"], "texto": f["texto"]} for f in fontes_revisadas(estado["fontes"]).values()]}, ensure_ascii=False)},
     ]
     try:
         resposta = _chamar_modelo(estado, contexto, messages=sintese, stream=False, think=False,

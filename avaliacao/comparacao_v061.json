@@ -1,0 +1,2390 @@
+{
+  "versao_anterior": "0.6",
+  "commit_anterior": "c35eeb67b71b7cfc9adc14de5baec12b72b368af",
+  "versao": "0.6.1",
+  "modelos": {
+    "embeddinggemma:latest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+    "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+  },
+  "pytest": {
+    "anterior": 220,
+    "atual": 251,
+    "auditoria_antes": {
+      "passaram": 9,
+      "falharam": 10
+    },
+    "auditoria_depois": 31
+  },
+  "simulado": {
+    "v06": {
+      "total": 20,
+      "acertos": 20,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 10390.43,
+      "latencia_p50_ms": 9754.49,
+      "latencia_p95_ms": 14263.65,
+      "chamadas_total": 139,
+      "chamadas_media": 6.95,
+      "chamadas_max": 13
+    },
+    "v061": {
+      "atribuicao": {
+        "casos": 20,
+        "causa_mudou_sem_sintese": 0,
+        "causa_proposta_pelo_modelo": 14,
+        "casos_com_causa_esperada": 16,
+        "com_passos_adicionados": 20,
+        "com_hipoteses_adicionadas": 13,
+        "chamadas_modelo": 100,
+        "chamadas_controlador": 39,
+        "coleta_comparavel": 20,
+        "mesma_causa_e_impacto": 20,
+        "propostas_por_situacao": {
+          "confirmada": 13,
+          "sem_apoio_citado": 15,
+          "contraditoria": 2,
+          "inconclusiva": 12,
+          "referencias_invalidas": 9,
+          "provavel": 2
+        }
+      },
+      "total": 20,
+      "acertos": 20,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 14582.17,
+      "latencia_p50_ms": 13911.34,
+      "latencia_p95_ms": 18854.85,
+      "chamadas_total": 139,
+      "chamadas_media": 6.95,
+      "chamadas_max": 13,
+      "falhas": {
+        "referencias_propostas_invalidas": 4
+      },
+      "criterios_nao_atendidos": {}
+    },
+    "delta_latencia_media_pct": 40.34,
+    "casos": [
+      {
+        "id": "CEN-001",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 11699.06,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "certificado_expirado",
+            "servico": "vpn"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-VPN"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": {
+              "codigo": "certificado_expirado",
+              "servico": "vpn"
+            },
+            "impacto": [
+              "vpn"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-002",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 13173.6,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "limite_sessoes",
+            "servico": "vpn"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "limite_sessoes",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "HIS-001"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-VPN"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "certificado_expirado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": {
+              "codigo": "limite_sessoes",
+              "servico": "vpn"
+            },
+            "impacto": [
+              "vpn"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-003",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 12537.15,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "erro_perfil_vpn",
+            "servico": "vpn"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "erro_perfil_vpn",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-VPN"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": {
+              "codigo": "erro_perfil_vpn",
+              "servico": "vpn"
+            },
+            "impacto": [
+              "vpn"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-004",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 13049.56,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "pool_esgotado",
+            "servico": "erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "HIS-001"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-ERP"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "certificado_expirado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "pool_esgotado",
+              "servico": "erp"
+            },
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-005",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 17433.72,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "deploy_incompativel",
+            "servico": "erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "deploy_incompativel",
+              "servico": "erp",
+              "evidencias": [
+                "LOG-001"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "fila_smtp",
+              "servico": "erp",
+              "evidencias": [
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "erp",
+              "evidencias": [
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "erp",
+              "evidencias": [
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "erp",
+              "evidencias": [
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "banco_erp",
+              "evidencias": [
+                "MET-002"
+              ],
+              "avaliacao": "contraditoria"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-ERP"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "cota_armazenamento",
+            "fila_smtp",
+            "perda_pacotes",
+            "perda_pacotes",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "deploy_incompativel",
+              "servico": "erp"
+            },
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-006",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 11488.12,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "fila_processamento",
+            "servico": "erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "fila_processamento",
+              "servico": "erp",
+              "evidencias": [
+                "STS-ERP",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "HIS-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-ERP"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "pool_esgotado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "acompanhar"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "fila_processamento",
+              "servico": "erp"
+            },
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-007",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 14273.3,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "link_indisponivel",
+            "servico": "internet"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "link_indisponivel",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET",
+                "LOG-001"
+              ],
+              "avaliacao": "inconclusiva"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-INTERNET"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "perda_pacotes",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "internet",
+            "causa": {
+              "codigo": "link_indisponivel",
+              "servico": "internet"
+            },
+            "impacto": [
+              "internet"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-008",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 17791.13,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "perda_pacotes",
+            "servico": "internet"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "perda_pacotes",
+              "servico": "internet",
+              "evidencias": [
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "link_indisponivel",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "internet",
+              "evidencias": [],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "fila_smtp",
+              "servico": "internet",
+              "evidencias": [],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "internet",
+              "evidencias": [
+                "LOG-001"
+              ],
+              "avaliacao": "confirmada"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-INTERNET"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "cota_armazenamento",
+            "fila_smtp",
+            "link_indisponivel",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "internet",
+            "causa": {
+              "codigo": "perda_pacotes",
+              "servico": "internet"
+            },
+            "impacto": [
+              "internet"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-009",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 11558.82,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "saturacao_link",
+            "servico": "internet"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "link_indisponivel",
+              "servico": "internet",
+              "evidencias": [
+                "DEP-INTERNET-DNS",
+                "STS-DNS",
+                "HIS-003"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-INTERNET"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "link_indisponivel"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "acompanhar"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "internet",
+            "causa": {
+              "codigo": "saturacao_link",
+              "servico": "internet"
+            },
+            "impacto": [
+              "internet"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-010",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 15419.71,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "fila_smtp",
+            "servico": "email"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "fila_smtp",
+              "servico": "email",
+              "evidencias": [
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "falha_autenticacao",
+              "servico": "email",
+              "evidencias": [
+                "DEP-EMAIL-AUTENTICACAO",
+                "STS-AUTENTICACAO"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "falha_dns",
+              "servico": "email",
+              "evidencias": [
+                "DEP-EMAIL-DNS",
+                "STS-DNS"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-EMAIL"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "cota_armazenamento",
+            "falha_autenticacao",
+            "falha_dns",
+            "perda_pacotes",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": {
+              "codigo": "fila_smtp",
+              "servico": "email"
+            },
+            "impacto": [
+              "email"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-011",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 10001.41,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "cota_armazenamento",
+            "servico": "email"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "email",
+              "evidencias": [
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "confirmada"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-EMAIL"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "acompanhar"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": {
+              "codigo": "cota_armazenamento",
+              "servico": "email"
+            },
+            "impacto": [
+              "email"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-012",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 17926.16,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "certificado_expirado",
+            "servico": "email"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "email",
+              "evidencias": [
+                "observacoes[1] - LOG-001: CERTIFICADO_EXPIRADO (ERRO) - Certificado fora da validade",
+                "observacoes[2] - MET-001: taxa_falha_tls = 1% (baixa taxa de falha)",
+                "observacoes[3] - MET-002: taxa_falha_tls = 70% (alta taxa de falha)",
+                "observacoes[8] - HIS-001: VPN recusa conexão TLS, certificado vencido (causa: certificado_expirado)"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "email",
+              "evidencias": [
+                "observacoes[4] - DEP-EMAIL-DNS: depende de dns (status operacional)",
+                "observacoes[5] - STS-DNS: DNS operacional",
+                "observacoes[6] - DEP-EMAIL-AUTENTICACAO: depende de autenticacao (status operacional)",
+                "observacoes[7] - STS-AUTENTICACAO: autenticacao operacional"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-002",
+              "STS-EMAIL"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": {
+              "codigo": "certificado_expirado",
+              "servico": "email"
+            },
+            "impacto": [
+              "email"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-013",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 13549.39,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "falha_autenticacao",
+            "servico": "autenticacao"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "falha_autenticacao",
+              "servico": "autenticacao",
+              "evidencias": [
+                "STS-AUTENTICACAO",
+                "LOG-001",
+                "MET-001",
+                "MET-003"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "certificado_expirado",
+              "servico": "autenticacao",
+              "evidencias": [
+                "HIS-001"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-VPN-AUTENTICACAO",
+              "STS-AUTENTICACAO",
+              "STS-VPN"
+            ],
+            "controlador": [
+              "LOG-001",
+              "MET-003"
+            ],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "certificado_expirado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 3,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": {
+              "codigo": "falha_autenticacao",
+              "servico": "autenticacao"
+            },
+            "impacto": [
+              "autenticacao",
+              "vpn"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-014",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 19900.54,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "pool_esgotado",
+            "servico": "banco_erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": false,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "STS-ERP",
+                "LOG-002",
+                "MET-002",
+                "MET-004",
+                "DEP-ERP-BANCO-ERP",
+                "STS-BANCO-ERP",
+                "DEP-ERP-AUTENTICACAO",
+                "STS-AUTENTICACAO",
+                "HIS-002",
+                "HIS-001",
+                "LOG-001",
+                "MET-001"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "banco_erp",
+              "evidencias": [
+                "STS-BANCO-ERP",
+                "LOG-001",
+                "MET-001",
+                "MET-003"
+              ],
+              "avaliacao": "inconclusiva"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-ERP-BANCO-ERP",
+              "STS-BANCO-ERP",
+              "STS-ERP"
+            ],
+            "controlador": [
+              "LOG-001",
+              "MET-003"
+            ],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "pool_esgotado",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 3,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "pool_esgotado",
+              "servico": "banco_erp"
+            },
+            "impacto": [
+              "banco_erp",
+              "erp"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-015",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 17099.59,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "falha_dns",
+            "servico": "dns"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "falha_dns",
+              "servico": "dns",
+              "evidencias": [
+                "STS-DNS: indisponivel",
+                "LOG-001: Resolvedor DNS indisponível",
+                "MET-001: taxa_falha_dns = 1%",
+                "MET-003: taxa_falha_dns = 95%"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "fila_smtp",
+              "servico": "email",
+              "evidencias": [
+                "HIS-004: E-mail fica na caixa de saída, fila SMTP",
+                "MET-002: taxa_erros_aplicacao = 1%",
+                "MET-004: taxa_erros_aplicacao = 82%"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-EMAIL-DNS",
+              "STS-DNS",
+              "STS-EMAIL"
+            ],
+            "controlador": [
+              "LOG-001",
+              "MET-003"
+            ],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 3,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": {
+              "codigo": "falha_dns",
+              "servico": "dns"
+            },
+            "impacto": [
+              "dns",
+              "email"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-016",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 18799.81,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "link_indisponivel",
+            "servico": "internet"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": false,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "erro_perfil_vpn",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-002",
+                "MET-002",
+                "MET-004",
+                "DEP-VPN-INTERNET",
+                "STS-INTERNET",
+                "DEP-VPN-AUTENTICACAO",
+                "STS-AUTENTICACAO",
+                "HIS-001",
+                "HIS-006",
+                "LOG-001",
+                "MET-001"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "vpn",
+              "evidencias": [
+                "MET-002",
+                "MET-004"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "MET-001",
+                "MET-003",
+                "LOG-001"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-VPN-INTERNET",
+              "STS-INTERNET",
+              "STS-VPN"
+            ],
+            "controlador": [
+              "LOG-001",
+              "MET-003"
+            ],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "erro_perfil_vpn",
+            "perda_pacotes",
+            "saturacao_link"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 3,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": {
+              "codigo": "link_indisponivel",
+              "servico": "internet"
+            },
+            "impacto": [
+              "internet",
+              "vpn"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-017",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 13489.32,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "HIS-001"
+              ],
+              "avaliacao": "inconclusiva"
+            },
+            {
+              "codigo": "falha_autenticacao",
+              "servico": "autenticacao",
+              "evidencias": [
+                "STS-AUTENTICACAO",
+                "MET-001",
+                "HIS-005"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "internet",
+              "evidencias": [
+                "LOG-002"
+              ],
+              "avaliacao": "provavel"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "certificado_expirado",
+            "falha_autenticacao"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 8,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": null,
+            "impacto": [
+              "autenticacao",
+              "internet",
+              "vpn"
+            ],
+            "chamadas": 13,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-018",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 15466.13,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "deploy_incompativel",
+              "servico": "erp",
+              "evidencias": [
+                "STS-ERP",
+                "LOG-001",
+                "MET-001",
+                "DEP-ERP-BANCO-ERP",
+                "STS-BANCO-ERP",
+                "DEP-ERP-AUTENTICACAO",
+                "STS-AUTENTICACAO",
+                "HIS-002",
+                "ALT-001"
+              ],
+              "avaliacao": "provavel"
+            },
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "STS-ERP",
+                "LOG-001",
+                "MET-001",
+                "DEP-ERP-BANCO-ERP",
+                "STS-BANCO-ERP",
+                "DEP-ERP-AUTENTICACAO",
+                "STS-AUTENTICACAO",
+                "HIS-002",
+                "ALT-001"
+              ],
+              "avaliacao": "inconclusiva"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "deploy_incompativel",
+            "pool_esgotado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": null,
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-019",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 14772.73,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "fila_smtp",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL: sem_dados",
+                "DEP-EMAIL-DNS: depende_de dns",
+                "STS-DNS: operacional",
+                "DEP-EMAIL-AUTENTICACAO: depende_de autenticacao",
+                "STS-AUTENTICACAO: operacional",
+                "HIS-004: E-mail fica na caixa de saída, fila SMTP",
+                "HIS-004: causa: fila_smtp"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL: sem_dados"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "perda_pacotes",
+              "servico": "email",
+              "evidencias": [
+                "STS-EMAIL: sem_dados"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 3,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": null,
+            "impacto": [],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "CEN-020",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 12214.08,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "STS-INTERNET: status instável",
+                "LOG-001: evento antigo de saturação",
+                "MET-001: utilização_link 99%"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "link_indisponivel",
+              "servico": "internet",
+              "evidencias": [
+                "HIS-003: sintomas 'Unidade sem internet, link principal indisponível'",
+                "STS-DNS: operacional"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "internet",
+            "causa": null,
+            "impacto": [
+              "internet"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      }
+    ]
+  },
+  "real": {
+    "v06": {
+      "total": 4,
+      "acertos": 4,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 14843.1,
+      "latencia_p50_ms": 14602.49,
+      "latencia_p95_ms": 18249.56,
+      "chamadas_total": 28,
+      "chamadas_media": 7.0,
+      "chamadas_max": 8
+    },
+    "v061": {
+      "atribuicao": {
+        "casos": 4,
+        "causa_mudou_sem_sintese": 0,
+        "causa_proposta_pelo_modelo": 2,
+        "casos_com_causa_esperada": 3,
+        "com_passos_adicionados": 4,
+        "com_hipoteses_adicionadas": 3,
+        "chamadas_modelo": 16,
+        "chamadas_controlador": 12,
+        "coleta_comparavel": 4,
+        "mesma_causa_e_impacto": 4,
+        "propostas_por_situacao": {
+          "fora_do_catalogo_ou_componente": 3,
+          "contraditoria": 6,
+          "confirmada": 2
+        }
+      },
+      "total": 4,
+      "acertos": 4,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 21603.42,
+      "latencia_p50_ms": 21742.72,
+      "latencia_p95_ms": 27885.66,
+      "chamadas_total": 28,
+      "chamadas_media": 7.0,
+      "chamadas_max": 8,
+      "falhas": {},
+      "criterios_nao_atendidos": {}
+    },
+    "delta_latencia_media_pct": 45.55,
+    "casos": [
+      {
+        "id": "LIVE-001",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 26764.4,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "banco_erp_indisponivel",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-1bec1dd5a348a0ae",
+                "LOG-LIVE-5f33ae6ffb9a4bfb",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT",
+                "DEP-LIVE-ERP-BANCO",
+                "STS-LIVE-BANCO_ERP"
+              ],
+              "avaliacao": "fora_do_catalogo_ou_componente"
+            },
+            {
+              "codigo": "processamento_lento_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-1bec1dd5a348a0ae",
+                "LOG-LIVE-5f33ae6ffb9a4bfb",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT",
+                "DEP-LIVE-ERP-BANCO",
+                "STS-LIVE-BANCO_ERP"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "erro_http_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-1bec1dd5a348a0ae",
+                "LOG-LIVE-5f33ae6ffb9a4bfb",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT",
+                "DEP-LIVE-ERP-BANCO",
+                "STS-LIVE-BANCO_ERP"
+              ],
+              "avaliacao": "contraditoria"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "erro_http_erp",
+            "processamento_lento_erp"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 4,
+          "chamadas_controlador": 4,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": null,
+            "impacto": [],
+            "chamadas": 8,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "LIVE-002",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 16721.05,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "banco_erp_indisponivel",
+            "servico": "banco_erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": false,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "banco_erp_indisponivel",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "STS-LIVE-BANCO_ERP",
+                "MET-LIVE-SONDA_POSTGRES_UP",
+                "LOG-LIVE-7ec664885427188d",
+                "MET-LIVE-BANCO_LATENCIA_P95_SEG"
+              ],
+              "avaliacao": "fora_do_catalogo_ou_componente"
+            },
+            {
+              "codigo": "processamento_lento_erp",
+              "servico": "erp",
+              "evidencias": [
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "erro_http_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-b638622866252be3",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP"
+              ],
+              "avaliacao": "contraditoria"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-LIVE-ERP-BANCO",
+              "STS-LIVE-BANCO_ERP",
+              "STS-LIVE-ERP"
+            ],
+            "controlador": [
+              "LOG-LIVE-7ec664885427188d",
+              "MET-LIVE-SONDA_POSTGRES_UP"
+            ],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "erro_http_erp",
+            "processamento_lento_erp"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 4,
+          "chamadas_controlador": 4,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "banco_erp_indisponivel",
+              "servico": "banco_erp"
+            },
+            "impacto": [
+              "banco_erp",
+              "erp"
+            ],
+            "chamadas": 8,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "LIVE-003",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 14844.68,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "processamento_lento_erp",
+            "servico": "erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "processamento_lento_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-0c93e1344976adfc",
+                "LOG-LIVE-fd95f353121cc116",
+                "LOG-LIVE-bc1f37b7db364192",
+                "LOG-LIVE-25aeb8d2f14643f0",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "erro_http_erp",
+              "servico": "erp",
+              "evidencias": [
+                "MET-LIVE-TAXA_ERROS_5XX_PCT"
+              ],
+              "avaliacao": "contraditoria"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-LIVE-ERP-BANCO",
+              "LOG-LIVE-25aeb8d2f14643f0",
+              "LOG-LIVE-fd95f353121cc116",
+              "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+              "STS-LIVE-BANCO_ERP",
+              "STS-LIVE-ERP"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "erro_http_erp"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 4,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "processamento_lento_erp",
+              "servico": "erp"
+            },
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 6,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "LIVE-004",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 28083.53,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "erro_http_erp",
+            "servico": "erp"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "banco_erp_indisponivel",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-837a464b1a810355",
+                "LOG-LIVE-2bc2053f91ba884d",
+                "LOG-LIVE-377e4b3c247d15a3",
+                "LOG-LIVE-a80894a6579aaf05",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT",
+                "DEP-LIVE-ERP-BANCO",
+                "STS-LIVE-BANCO_ERP"
+              ],
+              "avaliacao": "fora_do_catalogo_ou_componente"
+            },
+            {
+              "codigo": "processamento_lento_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-837a464b1a810355",
+                "LOG-LIVE-2bc2053f91ba884d",
+                "LOG-LIVE-377e4b3c247d15a3",
+                "LOG-LIVE-a80894a6579aaf05",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT",
+                "DEP-LIVE-ERP-BANCO"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "erro_http_erp",
+              "servico": "erp",
+              "evidencias": [
+                "STS-LIVE-ERP",
+                "LOG-LIVE-837a464b1a810355",
+                "LOG-LIVE-2bc2053f91ba884d",
+                "LOG-LIVE-377e4b3c247d15a3",
+                "LOG-LIVE-a80894a6579aaf05",
+                "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+                "MET-LIVE-SONDA_ERP_DURACAO_SEG",
+                "MET-LIVE-ERP_LATENCIA_P95_SEG",
+                "MET-LIVE-PROCESSAMENTO_P95_SEG",
+                "MET-LIVE-TAXA_ERROS_5XX_PCT"
+              ],
+              "avaliacao": "confirmada"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "DEP-LIVE-ERP-BANCO",
+              "LOG-LIVE-837a464b1a810355",
+              "LOG-LIVE-a80894a6579aaf05",
+              "MET-LIVE-SONDA_ERP_STATUS_HTTP",
+              "STS-LIVE-BANCO_ERP",
+              "STS-LIVE-ERP"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 4,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": {
+              "codigo": "erro_http_erp",
+              "servico": "erp"
+            },
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 6,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      }
+    ]
+  },
+  "ineditos": {
+    "v06": {
+      "total": 6,
+      "acertos": 5,
+      "taxa_acerto_pct": 83.33,
+      "falsas_confirmacoes": 1,
+      "latencia_media_ms": 13053.12,
+      "latencia_p50_ms": 12296.2,
+      "latencia_p95_ms": 15986.47,
+      "chamadas_total": 40,
+      "chamadas_media": 6.67,
+      "chamadas_max": 7,
+      "falhas": {
+        "referencias_propostas_invalidas": 3
+      },
+      "criterios_nao_atendidos": {
+        "estado": 1,
+        "causa": 1
+      }
+    },
+    "v061": {
+      "atribuicao": {
+        "casos": 6,
+        "causa_mudou_sem_sintese": 0,
+        "causa_proposta_pelo_modelo": 1,
+        "casos_com_causa_esperada": 1,
+        "com_passos_adicionados": 6,
+        "com_hipoteses_adicionadas": 2,
+        "chamadas_modelo": 30,
+        "chamadas_controlador": 11,
+        "coleta_comparavel": 6,
+        "mesma_causa_e_impacto": 6,
+        "propostas_por_situacao": {
+          "provavel": 2,
+          "contraditoria": 2,
+          "sem_apoio_citado": 3,
+          "referencias_invalidas": 6,
+          "confirmada": 1
+        }
+      },
+      "total": 6,
+      "acertos": 6,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 13370.1,
+      "latencia_p50_ms": 12276.32,
+      "latencia_p95_ms": 16809.78,
+      "chamadas_total": 41,
+      "chamadas_media": 6.83,
+      "chamadas_max": 7,
+      "falhas": {
+        "referencias_propostas_invalidas": 3
+      },
+      "criterios_nao_atendidos": {}
+    },
+    "delta_latencia_media_pct": 2.43,
+    "casos": [
+      {
+        "id": "AUD-001",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 15773.37,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-001",
+                "MET-001",
+                "HIS-001"
+              ],
+              "avaliacao": "provavel"
+            },
+            {
+              "codigo": "limite_sessoes",
+              "servico": "vpn",
+              "evidencias": [
+                "LOG-002",
+                "MET-002"
+              ],
+              "avaliacao": "provavel"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": null,
+            "impacto": [
+              "vpn"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "AUD-002",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 13015.45,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "evidencias": [
+                "STS-VPN",
+                "LOG-001",
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "limite_sessoes",
+              "servico": "vpn",
+              "evidencias": [
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            },
+            {
+              "codigo": "erro_perfil_vpn",
+              "servico": "vpn",
+              "evidencias": [
+                "MET-001",
+                "MET-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "erro_perfil_vpn",
+            "limite_sessoes"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "vpn",
+            "causa": null,
+            "impacto": [
+              "vpn"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "AUD-003",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 17155.25,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "fila_processamento",
+              "servico": "erp",
+              "evidencias": [
+                "O painel exibe um alerta antigo de fila.",
+                "servico\": \"erp\", \"codigo\": \"FILA_PROCESSAMENTO_ESGOTADA\", \"mensagem\": \"FILA_PROCESSAMENTO_ESGOTADA\", \"nivel\": \"ERRO\", \"horario\": \"2026-07-14T11:15:00+00:00\", \"fonte\": \"aplicacao\", \"tipo\": \"log\", \"id\": \"LOG-001\""
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "O painel exibe um alerta antigo de fila.",
+                "servico\": \"erp\", \"nome\": \"fila_processamento\", \"valor\": 450, \"unidade\": \"contagem\", \"horario\": \"2026-07-14T11:16:00+00:00\", \"fonte\": \"monitor-0\", \"tipo\": \"metrica\", \"id\": \"MET-001\""
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": null,
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "AUD-004",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 11537.19,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "perda_pacotes",
+              "servico": "internet",
+              "evidencias": [
+                "perda_pacotes"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "saturacao_link",
+              "servico": "internet",
+              "evidencias": [
+                "saturacao_link"
+              ],
+              "avaliacao": "referencias_invalidas"
+            },
+            {
+              "codigo": "link_indisponivel",
+              "servico": "internet",
+              "evidencias": [
+                "link_indisponivel"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "internet",
+            "causa": null,
+            "impacto": [
+              "internet"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "AUD-005",
+        "acerto": true,
+        "estado": "confirmada",
+        "latencia_ms": 11213.08,
+        "atribuicao": {
+          "causa_sem_sintese": {
+            "codigo": "fila_smtp",
+            "servico": "email"
+          },
+          "causa_mudou": false,
+          "modelo_acertou_causa": true,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "fila_smtp",
+              "servico": "email",
+              "evidencias": [
+                "LOG-001",
+                "MET-001",
+                "HIS-004"
+              ],
+              "avaliacao": "confirmada"
+            },
+            {
+              "codigo": "cota_armazenamento",
+              "servico": "email",
+              "evidencias": [
+                "KB-EMAIL#004"
+              ],
+              "avaliacao": "referencias_invalidas"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [
+              "LOG-001",
+              "MET-001",
+              "STS-EMAIL"
+            ],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 1,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "email",
+            "causa": {
+              "codigo": "fila_smtp",
+              "servico": "email"
+            },
+            "impacto": [
+              "email"
+            ],
+            "chamadas": 4,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      },
+      {
+        "id": "AUD-006",
+        "acerto": true,
+        "estado": "inconclusiva",
+        "latencia_ms": 11526.28,
+        "atribuicao": {
+          "causa_sem_sintese": null,
+          "causa_mudou": false,
+          "modelo_acertou_causa": null,
+          "sintese_recebida": true,
+          "propostas": [
+            {
+              "codigo": "deploy_incompativel",
+              "servico": "erp",
+              "evidencias": [
+                "LOG-001"
+              ],
+              "avaliacao": "contraditoria"
+            },
+            {
+              "codigo": "pool_esgotado",
+              "servico": "erp",
+              "evidencias": [
+                "HIS-002"
+              ],
+              "avaliacao": "sem_apoio_citado"
+            }
+          ],
+          "evidencias_causa": {
+            "modelo": [],
+            "controlador": [],
+            "ambas": [],
+            "desconhecida": []
+          },
+          "hipoteses_adicionadas": [
+            "pool_esgotado"
+          ],
+          "passos_adicionados": [
+            "verificar_dependencias",
+            "comparar_alteracoes"
+          ],
+          "chamadas_modelo": 5,
+          "chamadas_controlador": 2,
+          "coleta_deterministica": {
+            "estado": "completa",
+            "alvo": "erp",
+            "causa": null,
+            "impacto": [
+              "erp"
+            ],
+            "chamadas": 7,
+            "mesma_causa": true,
+            "mesmo_impacto": true
+          }
+        }
+      }
+    ]
+  }
+}

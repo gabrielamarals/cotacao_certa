@@ -80,6 +80,9 @@ class ResultadoInvestigacao:
     chamadas: list[dict]
     latencia_ms: float
     falhas: list[str]
+    proposta: dict | None = None
+    instante_validacao: str | None = None
+    alvos: list[str] | None = None
 
 
 def _chat(cliente, prazo: float, **kwargs):
@@ -119,5 +122,5 @@ def investigar(
     return ResultadoInvestigacao(
         resultado["solicitacao_id"], executor.infraestrutura.id, resultado["diagnostico"],
         resultado["rodadas"], resultado["chamadas"], round((monotonic() - inicio) * 1000, 2),
-        resultado["falhas"],
+        resultado["falhas"], resultado["proposta"], resultado["instante_validacao"], resultado["alvos"],
     )

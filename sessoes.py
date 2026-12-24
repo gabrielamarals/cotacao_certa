@@ -122,7 +122,7 @@ class SessaoGrafo:
                            "historico": [mensagem_serializavel(m) for m in mensagens], "mensagens": [], "pendentes": [],
                            "observacoes": {}, "fontes": {}, "alvos": [], "resultados": [], "buscas_sem_evidencia": [],
                            "chamadas": [], "falhas": [], "rodadas": 0, "chamadas_usadas": 0, "lembrete": False,
-                           "sintetizado": False, "proposta": None, "operacao": None, "texto": None, "diagnostico": None,
+                           "sintetizado": False, "proposta": None, "operacao": None, "texto": None, "texto_sistema": False, "diagnostico": None, "instante_validacao": "",
                            "resposta": "", "proximo": "rotear"}
                 return self._invoke(entrada)
         except Timeout as erro:

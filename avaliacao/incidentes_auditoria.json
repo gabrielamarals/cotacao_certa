@@ -1,0 +1,38 @@
+[
+  {
+    "id": "AUD-001", "servico": "vpn", "estado": "indisponivel",
+    "relato": "A VPN do plantão noturno falha na negociação TLS e as novas sessões esgotaram a capacidade.",
+    "logs": [["CERTIFICADO_EXPIRADO", 3], ["LIMITE_SESSOES", 2]],
+    "metricas": [["taxa_falha_tls", 77, 2], ["utilizacao_sessoes", 100, 1]]
+  },
+  {
+    "id": "AUD-002", "servico": "vpn", "estado": "instavel",
+    "relato": "A VPN da filial oscila ao iniciar sessões. Dois monitores divergem sobre a taxa de falhas TLS.",
+    "logs": [["CERTIFICADO_EXPIRADO", 2]],
+    "metricas": [["taxa_falha_tls", 70, 1], ["taxa_falha_tls", 1, 1]]
+  },
+  {
+    "id": "AUD-003", "servico": "erp", "estado": "instavel",
+    "relato": "O ERP demora ao carregar pedidos da filial. O painel exibe um alerta antigo de fila.",
+    "logs": [["FILA_PROCESSAMENTO_ESGOTADA", 45]],
+    "metricas": [["fila_processamento", 450, 44]]
+  },
+  {
+    "id": "AUD-004", "servico": "internet", "estado": "instavel",
+    "relato": "A internet da unidade perde pacotes nas chamadas de vídeo e o painel mostra um alerta desconhecido.",
+    "logs": [["ALERTA_NAO_CATALOGADO", 3]],
+    "metricas": [["perda_pacotes", 24, 1]]
+  },
+  {
+    "id": "AUD-005", "servico": "email", "estado": "instavel",
+    "relato": "O e-mail da equipe de expedição atrasou após o envio de alertas de entrega. Investigue a fila SMTP.",
+    "logs": [["FILA_SMTP_ESGOTADA", 3]],
+    "metricas": [["fila_smtp", 520, 1]]
+  },
+  {
+    "id": "AUD-006", "servico": "erp", "estado": "instavel",
+    "relato": "O ERP retorna erros de processamento no módulo de estoque. A taxa de erros voltou ao normal.",
+    "logs": [["VERSAO_INCOMPATIVEL", 4]],
+    "metricas": [["taxa_erros_aplicacao", 60, 3], ["taxa_erros_aplicacao", 1, 1]]
+  }
+]

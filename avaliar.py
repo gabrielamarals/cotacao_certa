@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import numpy as np
 
+from atribuicao import medir_contribuicao, coleta_deterministica
 from autorizacao import ContextoUsuario
 from database import BancoDados
 from embeddings import EmbeddingOllama
@@ -23,7 +24,7 @@ from tools import ExecutorFerramentas
 PASTA_AVALIACAO = Path(__file__).with_name("avaliacao")
 
 
-def avaliar_resultado(resultado: ResultadoInvestigacao, esperado: dict) -> dict:
+def avaliar_resultado(resultado: ResultadoInvestigacao, esperado: dict, simulador=None) -> dict:
     diagnostico = resultado.diagnostico
     causa = diagnostico["causa_raiz"]
     obtida = {"codigo": causa["codigo"], "servico": causa["servico"]} if causa else None
@@ -44,7 +45,11 @@ def avaliar_resultado(resultado: ResultadoInvestigacao, esperado: dict) -> dict:
         "rag_consultado": any(chamada["ferramenta"] == "buscar_documentacao" and chamada["ok"] for chamada in resultado.chamadas),
         "limites": resultado.rodadas <= 8 and len(resultado.chamadas) <= 16,
     }
+    atribuicao = medir_contribuicao(resultado, esperado)
+    if atribuicao:
+        atribuicao["coleta_deterministica"] = coleta_deterministica(resultado, simulador)
     return {
+        "atribuicao": atribuicao,
         "id": esperado["id"], "categoria": esperado["categoria"],
         "acerto": all(criterios.values()),
         "falsa_confirmacao": causa is not None and (obtida != esperado["causa"] or not fundamentada),
@@ -62,7 +67,21 @@ def consolidar(casos: list[dict]) -> dict:
     erros_criterios = Counter(
         chave for caso in casos for chave, passou in caso["criterios"].items() if not passou
     )
+    atribuicoes = [caso["atribuicao"] for caso in casos if caso.get("atribuicao")]
+    comparaveis = [a["coleta_deterministica"] for a in atribuicoes if a["coleta_deterministica"]["estado"] == "completa"]
     return {
+        "atribuicao": {
+            "casos": len(atribuicoes), "causa_mudou_sem_sintese": sum(a["causa_mudou"] for a in atribuicoes),
+            "causa_proposta_pelo_modelo": sum(a["modelo_acertou_causa"] is True for a in atribuicoes),
+            "casos_com_causa_esperada": sum(a["modelo_acertou_causa"] is not None for a in atribuicoes),
+            "com_passos_adicionados": sum(bool(a["passos_adicionados"]) for a in atribuicoes),
+            "com_hipoteses_adicionadas": sum(bool(a["hipoteses_adicionadas"]) for a in atribuicoes),
+            "chamadas_modelo": sum(a["chamadas_modelo"] for a in atribuicoes),
+            "chamadas_controlador": sum(a["chamadas_controlador"] for a in atribuicoes),
+            "coleta_comparavel": len(comparaveis),
+            "mesma_causa_e_impacto": sum(a["mesma_causa"] and a["mesmo_impacto"] for a in comparaveis),
+            "propostas_por_situacao": dict(Counter(h["avaliacao"] for a in atribuicoes for h in a["propostas"])),
+        },
         "total": len(casos),
         "acertos": sum(caso["acerto"] for caso in casos),
         "taxa_acerto_pct": round(100 * sum(caso["acerto"] for caso in casos) / len(casos), 2),
@@ -131,7 +150,7 @@ def main() -> int:
                 simulador=simulador, provedor_embeddings=provedor,
             )
             resultado = investigar(simulador.relato, executor)
-            caso = avaliar_resultado(resultado, esperado)
+            caso = avaliar_resultado(resultado, esperado, simulador)
             casos.append(caso)
             salvar(destino, casos)
             print(

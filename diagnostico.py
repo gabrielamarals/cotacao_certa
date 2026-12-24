@@ -122,15 +122,16 @@ def _avaliar_hipotese(
         e for e in evidencias if e["tipo"] == "metrica" and e["servico"] == servico
         and e["nome"] == regra.metrica and _atual(e, instante, janela)
     ]
-    metrica = max(metricas, key=_horario, default=None)
+    mais_recente = max((_horario(m) for m in metricas), default=None)
+    atuais = [m for m in metricas if _horario(m) == mais_recente]
+    favoraveis_metricas = [m for m in atuais if regra.metrica_confirma(m["valor"])]
+    divergentes = [m for m in atuais if not regra.metrica_confirma(m["valor"])]
+    conflito = bool(favoraveis_metricas and divergentes)
     estado = estados.get(servico)
     favoraveis = [e["id"] for e in logs]
     contrarias = []
-    if metrica:
-        if regra.metrica_confirma(metrica["valor"]):
-            favoraveis.append(metrica["id"])
-        else:
-            contrarias.append(metrica["id"])
+    favoraveis.extend(m["id"] for m in favoraveis_metricas)
+    contrarias.extend(m["id"] for m in divergentes)
     if estado:
         if regra.status_http is not None and estado.get("status_http") is not None and estado["status_http"] != regra.status_http:
             contrarias.append(estado["id"])
@@ -140,9 +141,9 @@ def _avaliar_hipotese(
             contrarias.append(estado["id"])
 
     # Exige que o alerta direto e a medida independente ocorram na mesma janela.
-    correlacao = metrica is not None and any(
+    correlacao = any(
         abs(_horario(log) - _horario(metrica)) <= janela_correlacao
-        and log["fonte"] != metrica["fonte"] for log in logs
+        and log["fonte"] != metrica["fonte"] for log in logs for metrica in favoraveis_metricas
     )
     caminho = _cobertura(servico, afetados, dependencias)
     dependencia = estados.get(regra.dependencia_saudavel) if regra.dependencia_saudavel else None
@@ -152,10 +153,12 @@ def _avaliar_hipotese(
     )
     if dependencia and dependencia["status"] in DEGRADADOS:
         contrarias.append(dependencia["id"])
-    if contrarias:
+    if conflito:
+        classificacao = "inconclusiva"
+    elif contrarias:
         classificacao = "refutada"
     elif (
-        correlacao and metrica and regra.metrica_confirma(metrica["valor"])
+        correlacao and favoraveis_metricas
         and estado and estado["status"] in DEGRADADOS
         and (regra.status_http is None or estado.get("status_http") == regra.status_http)
         and caminho is not None and dependencia_ok
@@ -166,7 +169,7 @@ def _avaliar_hipotese(
         if dependencia:
             favoraveis.append(dependencia["id"])
             favoraveis.extend(dep["id"] for dep in dependencias if dep["servico"] == servico and dep["depende_de"] == regra.dependencia_saudavel)
-    elif logs or (metrica and regra.metrica_confirma(metrica["valor"])):
+    elif logs or favoraveis_metricas:
         classificacao = "provavel"
     else:
         classificacao = "inconclusiva"

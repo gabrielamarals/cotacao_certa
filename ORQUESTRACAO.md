@@ -65,7 +65,7 @@ Cada solicitação N1 admite cinco consultas ao modelo e 16 chamadas de ferramen
 
 ## Checkpoints e sessões
 
-O `SqliteSaver` armazena checkpoints no arquivo `<banco>.checkpoints.db` com `durability="sync"`. O LangGraph confirma o checkpoint antes de passar à etapa seguinte. A identidade da sessão é o UUID `thread_id` registrado em `threads_grafo`, vinculado ao usuário local, ao modo e à fonte de infraestrutura. O grafo protege o acesso pela identidade corrente; uma nova solicitação limpa as observações, os resultados e os trechos RAG anteriores, preservando o histórico N1. A associação de fonte evita misturar evidências reais e simuladas.
+O `SqliteSaver` armazena checkpoints no arquivo `<banco>.checkpoints.db` com `durability="sync"`. O LangGraph confirma o checkpoint antes de passar à etapa seguinte. O identificador da sessão é o UUID `thread_id` registrado em `threads_grafo`, vinculado ao usuário local, ao modo e à fonte de infraestrutura. O grafo confere o nome local declarado, sem autenticação empresarial; uma nova solicitação limpa as observações, os resultados e os trechos RAG anteriores, preservando o histórico N1. A associação de fonte evita misturar evidências reais e simuladas.
 
 Uma trava exclusiva por arquivo e thread impede a execução simultânea da mesma sessão por dois processos. A trava é liberada quando a execução retorna ao terminal (inclusive após um interrupt), ou quando o processo termina. O SQLite operacional protege escritas concorrentes de sessões diferentes com transações e índices únicos. O modo e a fonte de uma sessão existente são recuperados pelo terminal.
 
@@ -103,9 +103,13 @@ sequenceDiagram
     end
 ```
 
-O nó de escrita verifica a identidade, o perfil, a solicitação e a decisão registrada. A preparação é refeita dentro de `BEGIN IMMEDIATE` e comparada com os dados aprovados. O resultado original, a mutação e o evento de sucesso são uma unidade atômica. Um replay recupera esse resultado, mesmo que a gravação tenha sido confirmada antes da queda do processo. Uma autorização revogada encerra a proposta do próprio usuário. Em falha de integridade ou de auditoria, a transação é desfeita. Os testes de integração injetam uma exceção e também encerram abruptamente um subprocesso após o commit e antes do checkpoint. Ao reabrir uma nova instância, verificam a existência de um único efeito e um único evento de sucesso.
+O nó de escrita verifica o nome local, o perfil, a solicitação e a decisão registrada. A preparação é refeita dentro de `BEGIN IMMEDIATE` e comparada com os dados aprovados. O resultado original, a mutação e o evento de sucesso são uma unidade atômica. Um replay recupera esse resultado, mesmo que a gravação tenha sido confirmada antes da queda do processo. Uma autorização revogada encerra a proposta do próprio usuário. Em falha de integridade ou de auditoria, a transação é desfeita. Os testes de integração injetam uma exceção e também encerram abruptamente um subprocesso após o commit e antes do checkpoint. Ao reabrir uma nova instância, verificam a existência de um único efeito e um único evento de sucesso.
 
 As funções públicas síncronas de `agent.py` e `investigacao.py` são adaptadores do grafo. O `ExecutorFerramentas.executar` mantém a confirmação síncrona para operações Python diretas com o mesmo mecanismo de escrita persistente e a proteção de duplicidade existente. As consultas N2 continuam restritas à leitura, incluindo quando o modelo propõe indevidamente uma ferramenta de escrita.
+
+## Fundamentação da V0.6.1
+
+A recuperação no grafo valida a revisão, o texto e os metadados antes de disponibilizar trechos. Histórico de buscas anteriores é reduzido aos identificadores revisados disponíveis na solicitação atual. O nó `validar_evidencias` confere a seleção de um procedimento N1 contra o relato e as consultas operacionais, incluindo o estado do serviço. O código compõe o texto final. A validação N2 compara todas as medições mais recentes de cada indicador e mantém hipóteses conflitantes inconclusivas. A [auditoria](avaliacao/RELATORIO_V061.md) detalha a atribuição de resultados.
 
 ## Avaliação
 

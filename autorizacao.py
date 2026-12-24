@@ -12,6 +12,8 @@ PERMISSOES = {
 
 @dataclass(frozen=True)
 class ContextoUsuario:
+    """Identidade declarada pelo ambiente local e perfil selecionado no terminal."""
+
     usuario: str
     perfil: str
 

@@ -66,8 +66,8 @@ def concluir_pendencias(sessao: SessaoGrafo, resultado: dict) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ResolveAI 0.6 - Orquestração N1 e N2 com LangGraph")
-    parser.add_argument("--perfil", choices=tuple(PERMISSOES), default="operador_n1")
+    parser = argparse.ArgumentParser(description="ResolveAI 0.6.1 - Orquestração N1 e N2 com LangGraph")
+    parser.add_argument("--perfil", choices=tuple(PERMISSOES), default="operador_n1", help="Permissão local de laboratório, selecionada pelo operador.")
     parser.add_argument("--banco", type=Path, help="Caminho opcional para um banco SQLite.")
     parser.add_argument("--modo", choices=("n1", "n2", "auto"), help="Modo de atendimento (padrão: n1).")
     parser.add_argument("--cenario", help="Identificador de cenário N2, como CEN-001.")
@@ -110,7 +110,8 @@ def main() -> None:
         n2 = ExecutorFerramentas(banco, contexto, simulador=simulador, infraestrutura_real=infraestrutura_real) if fonte else None
         contexto_grafo = ContextoGrafo(n1, n2, ao_executar_ferramenta=mostrar_ferramenta)
         with SessaoGrafo(contexto_grafo, modo, thread_id=opcoes.thread) as sessao:
-            print(f"ResolveAI 0.6 | Modo {modo.upper()} | Perfil: {contexto.perfil}")
+            print(f"ResolveAI 0.6.1 | Modo {modo.upper()} | Perfil local: {contexto.perfil}")
+            print("Permissões escolhidas no terminal para o laboratório. Autenticação empresarial ausente.")
             print(f"Sessão: {sessao.thread_id}")
             print(f"Para reabrir: main.py --thread {sessao.thread_id}")
             if simulador:

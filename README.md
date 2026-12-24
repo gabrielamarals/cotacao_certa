@@ -1,4 +1,4 @@
-# ResolveAI 0.6 — Agent Orchestration with LangGraph
+# ResolveAI 0.6.1 — Auditoria de fundamentação e avaliação N2
 
 Agente de suporte técnico N1, gerenciamento de incidentes, recuperação de documentação técnica e investigação N2 em um ambiente simulado ou no laboratório local Horizonte. Usa Python, LangGraph, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local. O laboratório real utiliza FastAPI, PostgreSQL, Docker Compose e Prometheus.
 
@@ -142,7 +142,9 @@ Uma transação cria o esquema, importa os dados e define a versão do esquema m
 | `criar_chamado(servico, prioridade, resumo, tipo, escopo)` | Sem permissão | Com confirmação |
 | `adicionar_observacao(id_chamado, texto)` | Sem permissão | Com confirmação |
 
-O perfil é definido pelo argumento `--perfil`, e a identidade de auditoria vem do usuário do sistema operacional. A autorização dos perfis serve à demonstração local e pressupõe um operador confiável que controla a execução. Um ambiente multiusuário exigirá autenticação, perfis provisionados e controle de acesso ao arquivo do banco.
+O argumento `--perfil` escolhe uma **permissão local de laboratório**. O nome em auditoria vem de `getpass.getuser()`, que pode refletir variáveis de ambiente. O próprio operador controla o terminal e pode escolher o perfil. A verificação de permissões e a confirmação humana limitam o que o agente pode executar nesse contexto. O laboratório não autentica a identidade empresarial nem comprova a titularidade de um perfil.
+
+Para implantação corporativa, a identidade precisa ser verificada por um provedor confiável e os perfis devem vir de uma política administrada no servidor. O backend deve verificar a identidade, o escopo e a autorização em cada operação e retomada. Acesso ao SQLite, aos checkpoints e à auditoria exige proteção do sistema operacional e controle de acesso independente do terminal.
 
 O executor disponibiliza ao modelo os esquemas de ferramentas permitidos. Ao receber uma chamada, confere novamente o perfil, o nome, as chaves, os tipos e os limites dos argumentos. O esquema da ferramenta contém apenas parâmetros de negócio. A permissão e a confirmação são obtidas pelo próprio programa.
 
@@ -196,11 +198,11 @@ Na avaliação local, uma pergunta sobre quedas da VPN recuperou o trecho espec�
 
 ### Fundamentação e referências
 
-O Qwen3 recebe os textos e identificadores selecionados pela ferramenta. Para orientar procedimentos técnicos, deve consultar a documentação e citar os IDs dos trechos relevantes, por exemplo `[KB-VPN#001]`. Consulta operacional, abertura e observação de chamados permanecem disponíveis separadamente.
+O RAG recupera trechos por similaridade. Antes de apresentar os resultados ao agente, `procedimentos.py` verifica a versão SHA-256 do manual e compara o texto e os metadados do trecho com a revisão local. Para o N1, o modelo recebe identificadores e seções aprovadas. O N2 pode usar os trechos revisados na síntese. O índice de busca por si só não autoriza um procedimento.
 
-O agente mantém as referências recuperadas na solicitação atual, verifica os IDs apresentados pelo modelo e adiciona uma lista de fontes construída pelo Python. Se uma consulta documental falhar ou não encontrar evidências suficientes, o backend preserva os fatos operacionais confirmados e informa a falta de fundamento para uma solução específica.
+No N1, o Qwen3 seleciona um procedimento como `{"procedimento":"KB-VPN#001"}`. O Python verifica a recuperação na solicitação atual, o serviço e os sintomas no relato e o status consultado. Para uma VPN instável, também exige a consulta de chamados e orienta o acompanhamento da ocorrência. Com a VPN operacional, pode apresentar a orientação integral do manual, incluindo a tentativa única de reconexão e as ressalvas de segurança. A resposta usa o texto revisado. Uma citação anexada a texto livre não libera a recomendação.
 
-A validação verifica a origem das referências. A adequação de cada recomendação ao texto recuperado ainda depende da qualidade da recuperação e da interpretação do modelo. Similaridade semântica e correção factual são propriedades diferentes.
+Consultas operacionais, esclarecimentos e confirmações de escrita usam respostas controladas. Sem fundamento para orientar, o agente preserva os fatos disponíveis e informa a insuficiência de evidências. A seleção por sintomas é conservadora e pode exigir esclarecimento em relatos ambíguos, com múltiplos serviços ou sinônimos ainda desconhecidos. Uma nova versão do manual exige revisão do catálogo e reindexação antes de orientar automaticamente. O índice RAG de baixo nível continua disponível para pesquisa de documentos.
 
 ## Investigação autônoma N2
 
@@ -236,7 +238,7 @@ O diagnóstico contém o relato, o problema identificado a partir dos estados, h
 
 O N2 permite até oito chamadas do modelo (uma reservada para síntese), dezesseis chamadas de ferramentas e um prazo global de 240 segundos. A coleta encerra quando uma causa única é corroborada com consulta documental, quando esgota as verificações de cobertura ou quando o orçamento termina. Uma conclusão prematura do modelo sem observações suficientes pode provocar novo pedido de investigação. O prazo restante ajusta o timeout das chamadas Ollama e embeddings. Interrupções e respostas estruturadas inválidas são registradas, com diagnóstico parcial conservador.
 
-Cada investigação registra suas ferramentas no SQLite, incluindo cenário, IDs de evidência recuperados e duração. A confirmação humana continua obrigatória no modo N1 para alterações de chamados.
+Medições simultâneas que discordam sobre o limiar impedem a confirmação daquela hipótese. O validador conserva os IDs favoráveis e contrários. Cada investigação registra suas ferramentas no SQLite, incluindo cenário, IDs de evidência recuperados e duração. A confirmação humana continua obrigatória no modo N1 para alterações de chamados.
 
 ## Orquestração e tool calling
 
@@ -279,7 +281,10 @@ Os nós recebem o cliente Ollama e o executor pelo contexto de execução. As AP
 | `sessoes.py` | Sessões, checkpoints, isolamento e retomada |
 | `escritas.py` | Operações de escrita duráveis e idempotentes |
 | `diagnostico.py` | Validação de causas e diagnóstico estruturado |
+| `procedimentos.py` | Revisões aprovadas, condições de aplicação e orientação N1 |
+| `atribuicao.py` | Comparação da síntese e da coleta N2 com controles determinísticos |
 | `avaliar.py` | Avaliação automática do agente N2 |
+| `avaliar_auditoria.py` | Incidentes inéditos com gabarito independente |
 | `avaliacao/` | Gabaritos, baseline da V0.5 e relatórios de execução |
 | `comparar_avaliacoes.py` | Comparação de qualidade e desempenho com a baseline |
 | `tests/` | Testes automatizados |
@@ -311,6 +316,17 @@ O script prepara um banco temporário e indexa a documentação local. Em seguid
 A taxa de acerto considera estado, causa, conjunto de serviços afetados, fundamentação, consulta RAG e limites. Falsas confirmações são medidas separadamente. A [baseline da V0.5](avaliacao/baseline_v05.json) registra a reexecução dos 20 cenários simulados e quatro reais antes da migração. Os mesmos avaliadores executam o grafo na V0.6. O script `comparar_avaliacoes.py --simulado <relatorio.json> --real <relatorio.json>` compara acertos, latência, chamadas e falhas e sinaliza regressões.
 
 Na validação da V0.6, os 220 testes automatizados passaram; o agente obteve 24/24 acertos e zero falsas confirmações nos cenários avaliados. Consulte o [relatório da V0.6](avaliacao/RELATORIO_V06.md) para a comparação de desempenho e os testes de recuperação.
+
+### Auditoria da V0.6.1
+
+Os novos casos ficam separados do conjunto histórico. Para executar as regressões de fundamentação, injeção e indisponibilidade com substitutos locais e depois avaliar os seis incidentes inéditos com o Ollama, use os comandos abaixo.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_auditoria.py -q
+.\.venv\Scripts\python.exe avaliar_auditoria.py --saida laboratorio/resultados/v061/auditoria
+```
+
+Os relatórios N2 registram a proposta estruturada antes da validação, a origem das evidências decisivas e a conclusão recalculada sem a síntese. A coleta determinística parte do primeiro serviço resolvido pelo modelo. Na simulação, utiliza o cenário original. No laboratório, reproduz leituras já gravadas. O controle mantém a consulta RAG registrada e identifica comparações parciais quando a leitura necessária não está disponível. Consulte a [auditoria da V0.6.1](avaliacao/RELATORIO_V061.md) para resultados, limites e comparação com a V0.6.
 
 ## Referências
 
