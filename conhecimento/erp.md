@@ -23,3 +23,11 @@
 **Diagnóstico:** identifique o módulo, a funcionalidade e se o acesso já funcionava anteriormente. Compare o relato com os incidentes ativos, evitando solicitar informações financeiras ou pessoais desnecessárias.
 
 **Orientação N1:** encaminhe a solicitação ao responsável por autorizar o acesso ao módulo. O suporte registra o erro e a necessidade operacional, mas a concessão de privilégios segue o processo de autorização da empresa.
+
+## Investigação N2 de conexões, versões e filas
+
+Para o ERP lento ou indisponível, compare os logs com as métricas da aplicação e do banco ERP. O evento POOL_ESGOTADO acompanhado de utilização elevada do pool de conexões identifica um problema de capacidade no componente observado. Um ERP que apenas relata erros de dependência exige a consulta do componente responsável.
+
+O evento VERSAO_INCOMPATIVEL deve ser correlacionado com a taxa de erros e o histórico de alterações. O evento FILA_PROCESSAMENTO_ESGOTADA deve ser comparado com o número de tarefas pendentes. Uma implantação anterior à falha é uma pista, insuficiente para confirmar uma causa por si só. Preserve os horários, códigos e indicadores para o encaminhamento à equipe responsável pela aplicação.
+
+No laboratório real, HTTP 503 junto de DB_OPERATION_FAILED e uma sonda PostgreSQL indisponível aponta falha de acesso ao banco. HTTP 500 com banco disponível e HTTP_INTERNAL_ERROR indica falha interna da aplicação. Resposta lenta com banco disponível, APPLICATION_PROCESSING_SLOW e duração elevada na sonda ERP indica lentidão no processamento. Compare os horários, registre as evidências e encaminhe ao responsável pelo componente.

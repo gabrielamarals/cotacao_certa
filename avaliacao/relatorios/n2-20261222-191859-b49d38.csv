@@ -1,0 +1,2 @@
+﻿id,categoria,acerto,falsa_confirmacao,estado,causa,servico_raiz,latencia_ms,rodadas,chamadas,falhas
+CEN-001,direto,True,False,confirmada,certificado_expirado,vpn,92714.01,4,4,resposta_truncada;resposta_truncada

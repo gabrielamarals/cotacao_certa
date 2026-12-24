@@ -6,3 +6,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 *.db-journal
+laboratorio/controle/falha.json
+laboratorio/controle/falha.tmp
+laboratorio/resultados/

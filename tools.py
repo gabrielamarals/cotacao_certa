@@ -7,6 +7,7 @@ import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from uuid import uuid4
+from time import perf_counter
 
 import incidentes
 import rag
@@ -14,6 +15,8 @@ from autorizacao import ContextoUsuario, PropostaEscrita
 from database import BancoDados, agora_utc
 from embeddings import EmbeddingOllama, ProvedorEmbeddings
 from incidentes import ErroIncidente, Preparacao
+from infraestrutura_real import InfraestruturaReal
+from simulador import InfraestruturaSimulada
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,27 @@ FERRAMENTAS = {
 }
 
 
+# No laboratório, as operações de infraestrutura e incidentes são somente de leitura.
+FERRAMENTAS_N2 = {
+    nome: ferramenta for nome, ferramenta in FERRAMENTAS.items() if ferramenta.permissao == "leitura"
+}
+FERRAMENTAS_N2.update({
+    "consultar_logs": Ferramenta("Consulta logs simulados do serviço, com horário e código de evento.", ("servico",), InfraestruturaSimulada.consultar_logs),
+    "consultar_metricas": Ferramenta("Consulta as métricas simuladas do serviço, com horário e unidade.", ("servico",), InfraestruturaSimulada.consultar_metricas),
+    "consultar_dependencias": Ferramenta("Consulta dependências diretas e o estado observado dos componentes.", ("servico",), InfraestruturaSimulada.consultar_dependencias),
+    "consultar_alteracoes_recentes": Ferramenta("Consulta o histórico de alterações do serviço.", ("servico",), InfraestruturaSimulada.consultar_alteracoes_recentes),
+    "buscar_incidentes_semelhantes": Ferramenta("Busca ocorrências históricas semelhantes. Histórico não confirma a causa atual.", ("consulta",), InfraestruturaSimulada.buscar_incidentes_semelhantes),
+})
+FERRAMENTAS_REAIS = {
+    **FERRAMENTAS_N2,
+    "consultar_logs": Ferramenta("Consulta logs recentes reais do ERP e de operações no PostgreSQL.", ("servico",), InfraestruturaReal.consultar_logs),
+    "consultar_metricas": Ferramenta("Consulta métricas atuais do Prometheus e sondas independentes.", ("servico",), InfraestruturaReal.consultar_metricas),
+    "consultar_alteracoes_recentes": Ferramenta("Verifica a disponibilidade do histórico de alterações.", ("servico",), InfraestruturaReal.consultar_alteracoes_recentes),
+    "buscar_incidentes_semelhantes": Ferramenta("Verifica se há histórico de incidentes reais monitorados.", ("consulta",), InfraestruturaReal.buscar_incidentes_semelhantes),
+}
+FERRAMENTAS_CHAMADOS = {"buscar_chamados_abertos", "consultar_chamado"}
+
+
 def _argumentos_auditaveis(argumentos: object) -> str:
     """Registra campos e hashes dos textos livres, evitando duplicar seu conteúdo."""
     if not isinstance(argumentos, Mapping):
@@ -105,11 +129,19 @@ class ExecutorFerramentas:
         confirmar: Callable[[PropostaEscrita], bool] | None = None,
         *,
         provedor_embeddings: ProvedorEmbeddings | None = None,
+        simulador: InfraestruturaSimulada | None = None,
+        infraestrutura_real: InfraestruturaReal | None = None,
     ):
+        if simulador is not None and infraestrutura_real is not None:
+            raise ValueError("Selecione somente uma fonte de infraestrutura.")
         self.banco = banco if banco is not None else BancoDados()
         self.banco.inicializar()
         self.contexto = contexto if contexto is not None else ContextoUsuario("local", "consulta")
         self.confirmar = confirmar
+        self.simulador = simulador
+        self.infraestrutura_real = infraestrutura_real
+        self.infraestrutura = infraestrutura_real or simulador
+        self.ferramentas = FERRAMENTAS_REAIS if infraestrutura_real else FERRAMENTAS_N2 if simulador else FERRAMENTAS
         self.provedor_embeddings = provedor_embeddings if provedor_embeddings is not None else EmbeddingOllama()
 
     def esquemas_disponiveis(self) -> list[dict]:
@@ -123,7 +155,11 @@ class ExecutorFerramentas:
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            campo: {"type": "string", "description": CAMPOS[campo].descricao}
+                            campo: {"type": "string", "description": (
+                                "Serviço disponível no laboratório: " + ", ".join(self.infraestrutura.servicos)
+                                + ". Para consultar status de todos, use todos."
+                                if campo == "servico" and self.infraestrutura else CAMPOS[campo].descricao
+                            )}
                             for campo in ferramenta.campos
                         },
                         "required": list(ferramenta.campos),
@@ -131,15 +167,17 @@ class ExecutorFerramentas:
                     },
                 },
             }
-            for nome, ferramenta in FERRAMENTAS.items()
+            for nome, ferramenta in self.ferramentas.items()
             if self.contexto.permite(ferramenta.permissao)
         ]
 
     def _validar(self, nome: str, argumentos: object) -> tuple[Ferramenta, dict]:
-        if not isinstance(nome, str) or nome not in FERRAMENTAS:
+        if isinstance(nome, str) and self.infraestrutura and nome in FERRAMENTAS and nome not in self.ferramentas:
+            raise ErroIncidente("sem_permissao", "A investigação N2 permite somente consultas.")
+        if not isinstance(nome, str) or nome not in self.ferramentas:
             raise ErroIncidente("ferramenta_desconhecida", f"Ferramenta desconhecida: {nome}.")
 
-        ferramenta = FERRAMENTAS[nome]
+        ferramenta = self.ferramentas[nome]
         if not self.contexto.permite(ferramenta.permissao):
             raise ErroIncidente("sem_permissao", "Seu perfil não tem permissão para esta operação.")
 
@@ -169,31 +207,34 @@ class ExecutorFerramentas:
     def _auditar(
         self, conexao: sqlite3.Connection, solicitacao_id: str, execucao_id: str,
         nome: str, evento: str, argumentos: object, resultado: dict | None = None,
+        duracao_ms: float | None = None,
     ) -> None:
         dados = resultado or {}
         chamado_id = dados.get("chamado_id") or dados.get("chamado", {}).get("id")
         referencias = None
         if nome == "buscar_documentacao" and resultado is not None:
             referencias = json.dumps([trecho["id"] for trecho in dados.get("resultados", [])])
+        elif self.infraestrutura and resultado is not None:
+            referencias = json.dumps([evidencia["id"] for evidencia in dados.get("evidencias", [])])
         conexao.execute(
             """
             INSERT INTO auditoria (
                 momento, solicitacao_id, execucao_id, usuario, perfil, ferramenta,
-                evento, argumentos, codigo_resultado, chamado_id, referencias
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                evento, argumentos, codigo_resultado, chamado_id, referencias, cenario, duracao_ms
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 agora_utc(), solicitacao_id, execucao_id, self.contexto.usuario,
                 self.contexto.perfil, str(nome)[:100], evento,
                 _argumentos_auditaveis(argumentos),
                 dados.get("codigo", "ok") if resultado is not None else None,
-                chamado_id, referencias,
+                chamado_id, referencias, self.infraestrutura.id if self.infraestrutura else None, duracao_ms,
             ),
         )
 
-    def _registrar(self, *args) -> None:
+    def _registrar(self, *args, **kwargs) -> None:
         with self.banco.transacao(escrita=True) as conexao:
-            self._auditar(conexao, *args)
+            self._auditar(conexao, *args, **kwargs)
 
     def _preparar(
         self, conexao: sqlite3.Connection, nome: str, dados: dict, solicitacao_id: str,
@@ -264,6 +305,7 @@ class ExecutorFerramentas:
     def executar(self, nome: str, argumentos: object, solicitacao_id: str | None = None) -> dict:
         solicitacao_id = solicitacao_id or uuid4().hex
         execucao_id = uuid4().hex
+        inicio = perf_counter()
         dados = argumentos
         try:
             self._registrar(solicitacao_id, execucao_id, nome, "solicitada", dados)
@@ -275,12 +317,39 @@ class ExecutorFerramentas:
                 # A inferência de embeddings ocorre sem manter uma transação de escrita aberta.
                 resultado = rag.buscar_documentacao(self.banco, self.provedor_embeddings, **dados)
                 evento = "sucesso" if resultado["ok"] else "recusada"
-                self._registrar(solicitacao_id, execucao_id, nome, evento, dados, resultado)
+                self._registrar(solicitacao_id, execucao_id, nome, evento, dados, resultado,
+                                duracao_ms=(perf_counter() - inicio) * 1000)
+                return resultado
+
+            if self.infraestrutura and (not self.infraestrutura_real or nome not in FERRAMENTAS_CHAMADOS):
+                resultado = getattr(self.infraestrutura, nome)(**dados)
+                self._registrar(
+                    solicitacao_id, execucao_id, nome, "sucesso", dados, resultado,
+                    duracao_ms=(perf_counter() - inicio) * 1000,
+                )
                 return resultado
 
             with self.banco.transacao(escrita=True) as conexao:
-                resultado = ferramenta.consulta(conexao, **dados)
-                self._auditar(conexao, solicitacao_id, execucao_id, nome, "sucesso", dados, resultado)
+                if self.infraestrutura_real and nome == "buscar_chamados_abertos":
+                    try:
+                        dados["servico"] = self.infraestrutura_real.resolver_servico(dados["servico"])
+                    except ErroIncidente:
+                        pass  # Os chamados de outros serviços continuam disponíveis no SQLite.
+                if self.infraestrutura_real and nome == "buscar_chamados_abertos" and dados["servico"] == "banco_erp":
+                    resultado = {"ok": True, "servico": "banco_erp", "chamados": []}
+                else:
+                    resultado = ferramenta.consulta(conexao, **dados)
+                if self.infraestrutura_real and nome in FERRAMENTAS_CHAMADOS:
+                    chamados = resultado.get("chamados", [resultado["chamado"]] if "chamado" in resultado else [])
+                    resultado["evidencias"] = [
+                        {"id": "CHA-" + chamado["id"], "tipo": "chamado", "servico": chamado["servico"],
+                         "mensagem": f"{chamado['id']} ({chamado['status']}): {chamado['resumo']}",
+                         "fonte": "sqlite-chamados", "id_chamado": chamado["id"]}
+                        for chamado in chamados
+                    ]
+                    resultado["mensagem"] = "Chamados do cadastro local. São contexto de atendimento, não telemetria atual."
+                self._auditar(conexao, solicitacao_id, execucao_id, nome, "sucesso", dados, resultado,
+                              duracao_ms=(perf_counter() - inicio) * 1000)
             return resultado
 
         except ErroIncidente as erro:
@@ -300,6 +369,7 @@ class ExecutorFerramentas:
         try:
             self._registrar(
                 solicitacao_id, execucao_id, nome, "recusada", dados, resultado,
+                duracao_ms=(perf_counter() - inicio) * 1000,
             )
         except sqlite3.Error:
             return {

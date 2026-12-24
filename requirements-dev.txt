@@ -1,0 +1,2 @@
+-r requirements.txt
+-r laboratorio/requirements-test.txt

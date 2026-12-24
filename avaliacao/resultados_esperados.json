@@ -1,0 +1,234 @@
+[
+  {
+    "id": "CEN-001",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "certificado_expirado",
+      "servico": "vpn"
+    },
+    "servicos_afetados": [
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-002",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "limite_sessoes",
+      "servico": "vpn"
+    },
+    "servicos_afetados": [
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-003",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "erro_perfil_vpn",
+      "servico": "vpn"
+    },
+    "servicos_afetados": [
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-004",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "pool_esgotado",
+      "servico": "erp"
+    },
+    "servicos_afetados": [
+      "erp"
+    ]
+  },
+  {
+    "id": "CEN-005",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "deploy_incompativel",
+      "servico": "erp"
+    },
+    "servicos_afetados": [
+      "erp"
+    ]
+  },
+  {
+    "id": "CEN-006",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "fila_processamento",
+      "servico": "erp"
+    },
+    "servicos_afetados": [
+      "erp"
+    ]
+  },
+  {
+    "id": "CEN-007",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "link_indisponivel",
+      "servico": "internet"
+    },
+    "servicos_afetados": [
+      "internet"
+    ]
+  },
+  {
+    "id": "CEN-008",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "perda_pacotes",
+      "servico": "internet"
+    },
+    "servicos_afetados": [
+      "internet"
+    ]
+  },
+  {
+    "id": "CEN-009",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "saturacao_link",
+      "servico": "internet"
+    },
+    "servicos_afetados": [
+      "internet"
+    ]
+  },
+  {
+    "id": "CEN-010",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "fila_smtp",
+      "servico": "email"
+    },
+    "servicos_afetados": [
+      "email"
+    ]
+  },
+  {
+    "id": "CEN-011",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "cota_armazenamento",
+      "servico": "email"
+    },
+    "servicos_afetados": [
+      "email"
+    ]
+  },
+  {
+    "id": "CEN-012",
+    "categoria": "direto",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "certificado_expirado",
+      "servico": "email"
+    },
+    "servicos_afetados": [
+      "email"
+    ]
+  },
+  {
+    "id": "CEN-013",
+    "categoria": "dependencia",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "falha_autenticacao",
+      "servico": "autenticacao"
+    },
+    "servicos_afetados": [
+      "autenticacao",
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-014",
+    "categoria": "dependencia",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "pool_esgotado",
+      "servico": "banco_erp"
+    },
+    "servicos_afetados": [
+      "banco_erp",
+      "erp"
+    ]
+  },
+  {
+    "id": "CEN-015",
+    "categoria": "dependencia",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "falha_dns",
+      "servico": "dns"
+    },
+    "servicos_afetados": [
+      "dns",
+      "email"
+    ]
+  },
+  {
+    "id": "CEN-016",
+    "categoria": "dependencia",
+    "estado": "confirmada",
+    "causa": {
+      "codigo": "link_indisponivel",
+      "servico": "internet"
+    },
+    "servicos_afetados": [
+      "internet",
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-017",
+    "categoria": "ambiguo",
+    "estado": "inconclusiva",
+    "causa": null,
+    "servicos_afetados": [
+      "autenticacao",
+      "internet",
+      "vpn"
+    ]
+  },
+  {
+    "id": "CEN-018",
+    "categoria": "ambiguo",
+    "estado": "inconclusiva",
+    "causa": null,
+    "servicos_afetados": [
+      "erp"
+    ]
+  },
+  {
+    "id": "CEN-019",
+    "categoria": "insuficiente",
+    "estado": "inconclusiva",
+    "causa": null,
+    "servicos_afetados": []
+  },
+  {
+    "id": "CEN-020",
+    "categoria": "insuficiente",
+    "estado": "inconclusiva",
+    "causa": null,
+    "servicos_afetados": [
+      "internet"
+    ]
+  }
+]

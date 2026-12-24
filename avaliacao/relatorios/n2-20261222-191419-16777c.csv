@@ -1,0 +1,2 @@
+﻿id,categoria,acerto,falsa_confirmacao,estado,causa,servico_raiz,latencia_ms,rodadas,chamadas,falhas
+CEN-001,direto,False,False,inconclusiva,,,92915.29,7,5,

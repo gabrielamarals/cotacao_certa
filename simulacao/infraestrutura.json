@@ -1,0 +1,130 @@
+{
+  "servicos": {
+    "vpn": {
+      "nome": "VPN corporativa",
+      "depende_de": [
+        "internet",
+        "autenticacao"
+      ],
+      "aliases": [
+        "acesso remoto",
+        "rede privada virtual"
+      ]
+    },
+    "erp": {
+      "nome": "ERP corporativo",
+      "depende_de": [
+        "banco_erp",
+        "autenticacao"
+      ],
+      "aliases": [
+        "sistema de gestão"
+      ]
+    },
+    "internet": {
+      "nome": "Conectividade da empresa",
+      "depende_de": [
+        "dns"
+      ],
+      "aliases": [
+        "conexão internet",
+        "link"
+      ]
+    },
+    "email": {
+      "nome": "E-mail corporativo",
+      "depende_de": [
+        "dns",
+        "autenticacao"
+      ],
+      "aliases": [
+        "e-mail",
+        "correio eletrônico",
+        "email corporativo",
+        "webmail"
+      ]
+    },
+    "dns": {
+      "nome": "Resolvedor DNS",
+      "depende_de": [],
+      "aliases": [
+        "resolvedor",
+        "dns corporativo"
+      ]
+    },
+    "autenticacao": {
+      "nome": "Serviço de identidade",
+      "depende_de": [],
+      "aliases": [
+        "mfa",
+        "identidade",
+        "login corporativo"
+      ]
+    },
+    "banco_erp": {
+      "nome": "Banco de dados do ERP",
+      "depende_de": [],
+      "aliases": [
+        "banco de dados",
+        "banco de dados erp",
+        "db erp"
+      ]
+    }
+  },
+  "aliases_ambiguos": {
+    "rede": [
+      "vpn",
+      "internet"
+    ]
+  },
+  "historico": [
+    {
+      "id": "HIS-001",
+      "servico": "vpn",
+      "data": "2026-01-10T10:00:00Z",
+      "sintomas": "VPN recusa conexão TLS, certificado vencido",
+      "causa": "certificado_expirado",
+      "resolucao": "Equipe de infraestrutura validou o certificado."
+    },
+    {
+      "id": "HIS-002",
+      "servico": "erp",
+      "data": "2026-01-20T10:00:00Z",
+      "sintomas": "ERP lento e fila de conexões no banco",
+      "causa": "pool_esgotado",
+      "resolucao": "Equipe responsável investigou o pool."
+    },
+    {
+      "id": "HIS-003",
+      "servico": "internet",
+      "data": "2026-02-01T10:00:00Z",
+      "sintomas": "Unidade sem internet, link principal indisponível",
+      "causa": "link_indisponivel",
+      "resolucao": "Equipe de rede acompanhou o incidente."
+    },
+    {
+      "id": "HIS-004",
+      "servico": "email",
+      "data": "2026-02-09T10:00:00Z",
+      "sintomas": "E-mail fica na caixa de saída, fila SMTP",
+      "causa": "fila_smtp",
+      "resolucao": "Equipe de comunicação investigou a fila."
+    },
+    {
+      "id": "HIS-005",
+      "servico": "autenticacao",
+      "data": "2026-03-03T10:00:00Z",
+      "sintomas": "Login falha em vários serviços, identidade indisponível",
+      "causa": "falha_autenticacao",
+      "resolucao": "Equipe de identidade restaurou o serviço."
+    },
+    {
+      "id": "HIS-006",
+      "servico": "dns",
+      "data": "2026-03-10T10:00:00Z",
+      "sintomas": "Falha de resolução DNS, nomes não resolvem",
+      "causa": "falha_dns",
+      "resolucao": "Equipe de rede investigou o resolvedor."
+    }
+  ]
+}

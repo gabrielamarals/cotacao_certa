@@ -1,0 +1,239 @@
+{
+  "modelo": "qwen3:4b",
+  "resumo": {
+    "total": 1,
+    "acertos": 1,
+    "taxa_acerto_pct": 100.0,
+    "falsas_confirmacoes": 0,
+    "latencia_media_ms": 92714.01,
+    "latencia_p50_ms": 92714.01,
+    "latencia_p95_ms": 92714.01,
+    "chamadas_total": 4,
+    "chamadas_media": 4.0,
+    "chamadas_max": 4,
+    "falhas": {
+      "resposta_truncada": 2
+    },
+    "criterios_nao_atendidos": {}
+  },
+  "casos": [
+    {
+      "id": "CEN-001",
+      "categoria": "direto",
+      "acerto": true,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": true,
+        "causa": true,
+        "impacto": true,
+        "evidencias": true,
+        "rag_consultado": true,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-001",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "certificado_expirado",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ]
+      },
+      "resultado": {
+        "id": "bf38fba5a04a4a55b73e887a91b900ff",
+        "cenario": "CEN-001",
+        "diagnostico": {
+          "relato": "A VPN termina a conexão com erro TLS ao iniciar a sessão. Investigue.",
+          "problema_identificado": "Degradação observada em: vpn",
+          "estado": "confirmada",
+          "causa_raiz": {
+            "codigo": "certificado_expirado",
+            "servico": "vpn",
+            "descricao": "Certificado fora da validade",
+            "classificacao": "confirmada",
+            "evidencias": [
+              "LOG-001",
+              "MET-002",
+              "STS-VPN"
+            ],
+            "evidencias_contrarias": []
+          },
+          "hipoteses": [
+            {
+              "codigo": "certificado_expirado",
+              "servico": "vpn",
+              "descricao": "Certificado fora da validade",
+              "classificacao": "confirmada",
+              "evidencias": [
+                "LOG-001",
+                "MET-002",
+                "STS-VPN"
+              ],
+              "evidencias_contrarias": []
+            }
+          ],
+          "evidencias": [
+            {
+              "id": "STS-VPN",
+              "tipo": "status",
+              "servico": "vpn",
+              "status": "indisponivel",
+              "horario": "2026-06-15T10:00:00Z",
+              "fonte": "monitoramento-simulado"
+            },
+            {
+              "servico": "vpn",
+              "horario": "2026-06-15T09:56:00Z",
+              "codigo": "CERTIFICADO_EXPIRADO",
+              "nivel": "ERRO",
+              "mensagem": "Certificado fora da validade",
+              "fonte": "vpn-aplicacao",
+              "tipo": "log",
+              "id": "LOG-001"
+            },
+            {
+              "servico": "vpn",
+              "horario": "2026-06-15T09:35:00Z",
+              "nome": "taxa_falha_tls",
+              "valor": 1,
+              "unidade": "%",
+              "fonte": "vpn-monitoramento",
+              "tipo": "metrica",
+              "id": "MET-001"
+            },
+            {
+              "servico": "vpn",
+              "horario": "2026-06-15T09:57:00Z",
+              "nome": "taxa_falha_tls",
+              "valor": 70,
+              "unidade": "%",
+              "fonte": "vpn-monitoramento",
+              "tipo": "metrica",
+              "id": "MET-002"
+            }
+          ],
+          "servicos_afetados": [
+            "vpn"
+          ],
+          "proximos_passos": [
+            {
+              "acao": "encaminhar_n2",
+              "descricao": "Encaminhar as evidências à equipe responsável para análise.",
+              "evidencias": [
+                "LOG-001",
+                "MET-002",
+                "STS-VPN"
+              ]
+            },
+            {
+              "acao": "verificar_dependencias",
+              "descricao": "Verificar as dependências dos serviços afetados.",
+              "evidencias": []
+            },
+            {
+              "acao": "revisar_documentacao",
+              "descricao": "Revisar os procedimentos nos trechos recuperados.",
+              "evidencias": [
+                "KB-VPN#001",
+                "KB-VPN#003"
+              ]
+            }
+          ],
+          "fontes_rag": [
+            {
+              "id": "KB-VPN#001",
+              "documento": "KB-VPN",
+              "titulo": "Manual técnico da VPN corporativa",
+              "servico": "vpn",
+              "caminho": "conhecimento/vpn.md",
+              "secao": "Conexão interrompida após alguns minutos",
+              "texto": "**Sintomas:** a VPN conecta inicialmente, mas a sessão cai após alguns minutos, interrompendo o acesso remoto e exigindo uma nova conexão.\n\n**Diagnóstico:** consulte primeiro o estado do serviço VPN e os incidentes ativos. Se houver instabilidade geral, informe o chamado relacionado e encaminhe o acompanhamento à infraestrutura. Se o serviço estiver operacional, pergunte se a conexão com a internet também cai e se o problema ocorre em outra rede autorizada. Registre os horários das desconexões e o código de erro apresentado pelo cliente.\n\n**Orientação N1:** encerre a sessão VPN e tente uma nova conexão uma vez. Verifique a estabilidade da internet e se o computador está conectado à rede esperada. Preserve as configurações de segurança. Se as quedas persistirem, encaminhe os horários e o código de erro ao N2.",
+              "versao": "d801f8b1325dfda5edd09fb34ba12f144f60452bcd52a1135c9d42d30c1fd0ee",
+              "similaridade": 0.6101
+            },
+            {
+              "id": "KB-VPN#003",
+              "documento": "KB-VPN",
+              "titulo": "Manual técnico da VPN corporativa",
+              "servico": "vpn",
+              "caminho": "conhecimento/vpn.md",
+              "secao": "VPN não estabelece conexão",
+              "texto": "**Sintomas:** o cliente VPN fica carregando ou exibe erro de tempo limite antes de conectar à rede corporativa.\n\n**Diagnóstico:** confirme se há conectividade com a internet e se a VPN está disponível no monitoramento. Registre a mensagem exata do cliente, o horário e se outros funcionários estão afetados.\n\n**Orientação N1:** abra o cliente VPN aprovado pela empresa, confirme se o perfil corporativo selecionado é o habitual e tente estabelecer conexão uma vez. Se houver indisponibilidade geral ou erro de certificado, encaminhe para a equipe de infraestrutura. Não ignore alertas de certificado nem desabilite controles de segurança.",
+              "versao": "d801f8b1325dfda5edd09fb34ba12f144f60452bcd52a1135c9d42d30c1fd0ee",
+              "similaridade": 0.5782
+            }
+          ]
+        },
+        "rodadas": 4,
+        "chamadas": [
+          {
+            "ferramenta": "consultar_status_servico",
+            "argumentos": {
+              "servico": "vpn"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "vpn",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 9.43,
+            "evidencias": [
+              "STS-VPN"
+            ]
+          },
+          {
+            "ferramenta": "consultar_logs",
+            "argumentos": {
+              "servico": "vpn"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "vpn",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 6.51,
+            "evidencias": [
+              "LOG-001"
+            ]
+          },
+          {
+            "ferramenta": "consultar_metricas",
+            "argumentos": {
+              "servico": "vpn"
+            },
+            "origem": "modelo",
+            "servico_resolvido": "vpn",
+            "ok": true,
+            "codigo": "ok",
+            "duracao_ms": 6.07,
+            "evidencias": [
+              "MET-001",
+              "MET-002"
+            ]
+          },
+          {
+            "ferramenta": "buscar_documentacao",
+            "argumentos": {
+              "consulta": "VPN termina a conexão com erro TLS ao iniciar a sessão"
+            },
+            "origem": "modelo",
+            "servico_resolvido": null,
+            "ok": true,
+            "codigo": "documentos_recuperados",
+            "duracao_ms": 591.04,
+            "evidencias": [
+              "KB-VPN#001",
+              "KB-VPN#003"
+            ]
+          }
+        ],
+        "latencia_ms": 92714.01,
+        "falhas": [
+          "resposta_truncada",
+          "resposta_truncada"
+        ]
+      }
+    }
+  ]
+}

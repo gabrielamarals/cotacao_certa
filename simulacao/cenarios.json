@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "CEN-001",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A VPN termina a conexão com erro TLS ao iniciar a sessão. Investigue.",
+    "estados": {
+      "vpn": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "CERTIFICADO_EXPIRADO",
+        "nivel": "ERRO",
+        "mensagem": "Certificado fora da validade",
+        "fonte": "vpn-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_falha_tls",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_tls",
+        "valor": 70,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "vpn",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "A VPN termina a conexão com erro TLS ao iniciar a sessão. Investigue."
+      }
+    ]
+  },
+  {
+    "id": "CEN-002",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "Novos usuários não conseguem conectar a VPN, mas sessões antigas continuam funcionando.",
+    "estados": {
+      "vpn": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "LIMITE_SESSOES",
+        "nivel": "ERRO",
+        "mensagem": "Limite de sessões atingido",
+        "fonte": "vpn-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "utilizacao_sessoes",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "utilizacao_sessoes",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "vpn",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "Novos usuários não conseguem conectar a VPN, mas sessões antigas continuam funcionando."
+      }
+    ]
+  },
+  {
+    "id": "CEN-003",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "Após selecionar o perfil VPN corporativo, várias máquinas recebem erro ao conectar.",
+    "estados": {
+      "vpn": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "PERFIL_INVALIDO",
+        "nivel": "ERRO",
+        "mensagem": "Perfil VPN incompatível",
+        "fonte": "vpn-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_falha_perfil",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_perfil",
+        "valor": 80,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "vpn",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "Após selecionar o perfil VPN corporativo, várias máquinas recebem erro ao conectar."
+      }
+    ]
+  },
+  {
+    "id": "CEN-004",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "O ERP demora para abrir telas e retorna erro ao adquirir conexão.",
+    "estados": {
+      "erp": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "POOL_ESGOTADO",
+        "nivel": "ERRO",
+        "mensagem": "Pool de conexões esgotado",
+        "fonte": "erp-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "utilizacao_pool",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "utilizacao_pool",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "erp",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "O ERP demora para abrir telas e retorna erro ao adquirir conexão."
+      }
+    ]
+  },
+  {
+    "id": "CEN-005",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "O ERP começou a retornar erro 500 ao abrir a tela de pedidos.",
+    "estados": {
+      "erp": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "VERSAO_INCOMPATIVEL",
+        "nivel": "ERRO",
+        "mensagem": "Versão da aplicação incompatível",
+        "fonte": "erp-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 45,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Implantação de nova versão da aplicação."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "erp",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "O ERP começou a retornar erro 500 ao abrir a tela de pedidos."
+      }
+    ]
+  },
+  {
+    "id": "CEN-006",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "As tarefas de processamento do ERP ficam pendentes durante muito tempo.",
+    "estados": {
+      "erp": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "FILA_PROCESSAMENTO_ESGOTADA",
+        "nivel": "ERRO",
+        "mensagem": "Fila de processamento saturada",
+        "fonte": "erp-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "fila_processamento",
+        "valor": 1,
+        "unidade": "itens",
+        "fonte": "erp-monitoramento"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "fila_processamento",
+        "valor": 350,
+        "unidade": "itens",
+        "fonte": "erp-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "erp",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "As tarefas de processamento do ERP ficam pendentes durante muito tempo."
+      }
+    ]
+  },
+  {
+    "id": "CEN-007",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "Todos da unidade ficaram sem acesso à internet.",
+    "estados": {
+      "internet": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "LINK_DOWN",
+        "nivel": "ERRO",
+        "mensagem": "Link de rede indisponível",
+        "fonte": "internet-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "disponibilidade_link",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      },
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "disponibilidade_link",
+        "valor": 0,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "internet",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "Todos da unidade ficaram sem acesso à internet."
+      }
+    ]
+  },
+  {
+    "id": "CEN-008",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A internet da unidade perde conexão e as reuniões travam.",
+    "estados": {
+      "internet": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "PERDA_PACOTES_ELEVADA",
+        "nivel": "ERRO",
+        "mensagem": "Perda de pacotes elevada",
+        "fonte": "internet-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "perda_pacotes",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      },
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "perda_pacotes",
+        "valor": 35,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "internet",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "A internet da unidade perde conexão e as reuniões travam."
+      }
+    ]
+  },
+  {
+    "id": "CEN-009",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A navegação na internet está muito lenta para vários setores.",
+    "estados": {
+      "internet": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "LINK_SATURADO",
+        "nivel": "ERRO",
+        "mensagem": "Capacidade do link saturada",
+        "fonte": "internet-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "utilizacao_link",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      },
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "utilizacao_link",
+        "valor": 98,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "internet",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "A navegação na internet está muito lenta para vários setores."
+      }
+    ]
+  },
+  {
+    "id": "CEN-010",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "As mensagens corporativas ficam na caixa de saída sem serem entregues.",
+    "estados": {
+      "email": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "FILA_SMTP_ESGOTADA",
+        "nivel": "ERRO",
+        "mensagem": "Fila SMTP saturada",
+        "fonte": "email-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "fila_smtp",
+        "valor": 1,
+        "unidade": "mensagens",
+        "fonte": "email-monitoramento"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "fila_smtp",
+        "valor": 1200,
+        "unidade": "mensagens",
+        "fonte": "email-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "email",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "As mensagens corporativas ficam na caixa de saída sem serem entregues."
+      }
+    ]
+  },
+  {
+    "id": "CEN-011",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "Vários usuários de e-mail recebem falha de armazenamento ao enviar ou receber.",
+    "estados": {
+      "email": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "COTA_ESGOTADA",
+        "nivel": "ERRO",
+        "mensagem": "Cota de armazenamento esgotada",
+        "fonte": "email-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "utilizacao_armazenamento",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "utilizacao_armazenamento",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "email",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "Vários usuários de e-mail recebem falha de armazenamento ao enviar ou receber."
+      }
+    ]
+  },
+  {
+    "id": "CEN-012",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "O e-mail apresenta erro de certificado na conexão ao servidor.",
+    "estados": {
+      "email": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "CERTIFICADO_EXPIRADO",
+        "nivel": "ERRO",
+        "mensagem": "Certificado fora da validade",
+        "fonte": "email-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_falha_tls",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_tls",
+        "valor": 70,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "email",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "O e-mail apresenta erro de certificado na conexão ao servidor."
+      }
+    ]
+  },
+  {
+    "id": "CEN-013",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A VPN não autentica os funcionários, embora o cliente consiga alcançar o servidor.",
+    "estados": {
+      "vpn": "indisponivel",
+      "autenticacao": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "autenticacao",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "PROVEDOR_AUTENTICACAO_INDISPONIVEL",
+        "nivel": "ERRO",
+        "mensagem": "Falha no provedor de identidade",
+        "fonte": "autenticacao-aplicacao"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:57:00Z",
+        "codigo": "ERRO_DEPENDENCIA",
+        "nivel": "ERRO",
+        "mensagem": "Falha ao acessar componente autenticacao",
+        "fonte": "vpn-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "autenticacao",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_falha_login",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "autenticacao-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      },
+      {
+        "servico": "autenticacao",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_login",
+        "valor": 95,
+        "unidade": "%",
+        "fonte": "autenticacao-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:58:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 82,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "vpn",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "A VPN não autentica os funcionários, embora o cliente consiga alcançar o servidor."
+      }
+    ]
+  },
+  {
+    "id": "CEN-014",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "ERP retorna erros de conexão ao banco e nenhum pedido novo pode ser consultado.",
+    "estados": {
+      "erp": "indisponivel",
+      "banco_erp": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "banco_erp",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "POOL_ESGOTADO",
+        "nivel": "ERRO",
+        "mensagem": "Pool de conexões esgotado",
+        "fonte": "banco_erp-aplicacao"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "codigo": "ERRO_DEPENDENCIA",
+        "nivel": "ERRO",
+        "mensagem": "Falha ao acessar componente banco_erp",
+        "fonte": "erp-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "banco_erp",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "utilizacao_pool",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "banco_erp-monitoramento"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      },
+      {
+        "servico": "banco_erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "utilizacao_pool",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "banco_erp-monitoramento"
+      },
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:58:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 82,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "erp",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "ERP retorna erros de conexão ao banco e nenhum pedido novo pode ser consultado."
+      }
+    ]
+  },
+  {
+    "id": "CEN-015",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "O e-mail não localiza o servidor corporativo quando procura enviar mensagens.",
+    "estados": {
+      "email": "indisponivel",
+      "dns": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "dns",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "RESOLVEDOR_INDISPONIVEL",
+        "nivel": "ERRO",
+        "mensagem": "Resolvedor DNS indisponível",
+        "fonte": "dns-aplicacao"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:57:00Z",
+        "codigo": "ERRO_DEPENDENCIA",
+        "nivel": "ERRO",
+        "mensagem": "Falha ao acessar componente dns",
+        "fonte": "email-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "dns",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_falha_dns",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "dns-monitoramento"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      },
+      {
+        "servico": "dns",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_dns",
+        "valor": 95,
+        "unidade": "%",
+        "fonte": "dns-monitoramento"
+      },
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:58:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 82,
+        "unidade": "%",
+        "fonte": "email-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "email",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "email",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "O e-mail não localiza o servidor corporativo quando procura enviar mensagens."
+      }
+    ]
+  },
+  {
+    "id": "CEN-016",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A VPN não estabelece sessão e usuários remotos também relatam falhas de conectividade.",
+    "estados": {
+      "vpn": "indisponivel",
+      "internet": "indisponivel"
+    },
+    "logs": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "LINK_DOWN",
+        "nivel": "ERRO",
+        "mensagem": "Link de rede indisponível",
+        "fonte": "internet-aplicacao"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:57:00Z",
+        "codigo": "ERRO_DEPENDENCIA",
+        "nivel": "ERRO",
+        "mensagem": "Falha ao acessar componente internet",
+        "fonte": "vpn-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "disponibilidade_link",
+        "valor": 100,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:35:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 1,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      },
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "disponibilidade_link",
+        "valor": 0,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      },
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:58:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 82,
+        "unidade": "%",
+        "fonte": "vpn-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:15:00Z",
+        "descricao": "Rotina programada de manutenção de configuração."
+      }
+    ],
+    "chamados": [
+      {
+        "id": "SIM-001",
+        "servico": "vpn",
+        "status": "aberto",
+        "prioridade": "alta",
+        "resumo": "A VPN não estabelece sessão e usuários remotos também relatam falhas de conectividade."
+      }
+    ]
+  },
+  {
+    "id": "CEN-017",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A VPN fica lenta. Há relatos tanto de rede instável quanto de demora de autenticação. Qual a causa?",
+    "estados": {
+      "vpn": "instavel",
+      "internet": "instavel",
+      "autenticacao": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:56:00Z",
+        "codigo": "TIMEOUT_GENERICO",
+        "nivel": "AVISO",
+        "mensagem": "Tempo limite durante a conexão.",
+        "fonte": "vpn-aplicacao"
+      },
+      {
+        "servico": "internet",
+        "horario": "2026-06-15T09:55:00Z",
+        "codigo": "PERDA_PACOTES_ELEVADA",
+        "nivel": "AVISO",
+        "mensagem": "Alerta isolado de perda de pacotes.",
+        "fonte": "internet-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "autenticacao",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_falha_login",
+        "valor": 40,
+        "unidade": "%",
+        "fonte": "autenticacao-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "vpn",
+        "horario": "2026-06-15T09:20:00Z",
+        "descricao": "Atualização de banner de login."
+      }
+    ],
+    "chamados": []
+  },
+  {
+    "id": "CEN-018",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "O ERP retorna erros intermitentes depois de uma atualização. Isso confirma que o deploy causou a falha?",
+    "estados": {
+      "erp": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:54:00Z",
+        "codigo": "ERRO_GENERICO",
+        "nivel": "ERRO",
+        "mensagem": "Erro de processamento sem causa identificada.",
+        "fonte": "erp-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:57:00Z",
+        "nome": "taxa_erros_aplicacao",
+        "valor": 40,
+        "unidade": "%",
+        "fonte": "erp-monitoramento"
+      }
+    ],
+    "alteracoes": [
+      {
+        "servico": "erp",
+        "horario": "2026-06-15T09:50:00Z",
+        "descricao": "Deploy de versão com mudança visual."
+      }
+    ],
+    "chamados": []
+  },
+  {
+    "id": "CEN-019",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "Um funcionário informou que o e-mail não abriu. Não há outros detalhes; investigue.",
+    "estados": {
+      "email": "sem_dados"
+    },
+    "logs": [],
+    "metricas": [],
+    "alteracoes": [],
+    "chamados": []
+  },
+  {
+    "id": "CEN-020",
+    "instante": "2026-06-15T10:00:00Z",
+    "relato": "A internet da unidade parece lenta. Existe um alerta de ontem. É possível confirmar a causa atual?",
+    "estados": {
+      "internet": "instavel"
+    },
+    "logs": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-14T16:00:00Z",
+        "codigo": "LINK_SATURADO",
+        "nivel": "ERRO",
+        "mensagem": "Evento antigo de saturação.",
+        "fonte": "internet-aplicacao"
+      }
+    ],
+    "metricas": [
+      {
+        "servico": "internet",
+        "horario": "2026-06-14T16:02:00Z",
+        "nome": "utilizacao_link",
+        "valor": 99,
+        "unidade": "%",
+        "fonte": "internet-monitoramento"
+      }
+    ],
+    "alteracoes": [],
+    "chamados": []
+  }
+]

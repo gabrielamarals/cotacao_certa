@@ -23,3 +23,9 @@
 **Diagnóstico:** registre o endereço corporativo afetado, o código de erro e se outros endereços aprovados funcionam. Consulte o status da internet e os chamados relacionados.
 
 **Orientação N1:** confirme se o endereço foi digitado corretamente e se a estação está conectada à rede corporativa. Se o erro persistir, envie os detalhes à infraestrutura. Alterações de DNS da estação, proxy ou configurações de rede devem seguir as orientações da equipe responsável.
+
+## Investigação N2 do link, perda e DNS
+
+Investigue a disponibilidade, a perda de pacotes e a utilização do link. LINK_DOWN deve ser acompanhado pela métrica de disponibilidade do link; PERDA_PACOTES_ELEVADA deve ser corroborado pela perda de pacotes medida e LINK_SATURADO pela utilização de capacidade no mesmo intervalo.
+
+Se houver indícios de falha de resolução, consulte o resolvedor DNS, seu estado, logs e taxa de falha DNS. Registre quais serviços dependem da rede e o horário das falhas. Um alerta antigo de saturação é contexto histórico; a equipe precisa de evidências atuais antes de apontar a causa.

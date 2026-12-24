@@ -23,3 +23,9 @@
 **Diagnóstico:** verifique se a conexão está disponível, se a conta correta está selecionada e se o problema também ocorre pelo webmail. Identifique o dispositivo, a versão do aplicativo e o horário da última sincronização.
 
 **Orientação N1:** tente uma nova sincronização pelo cliente corporativo autorizado. Evite remover a conta, apagar arquivos locais ou alterar servidores e portas sem orientação da equipe responsável. Se o problema persistir, registre os sintomas e encaminhe para o N2.
+
+## Investigação N2 de entrega, armazenamento e dependências
+
+Quando o e-mail apresenta atraso de entrega, compare os registros FILA_SMTP_ESGOTADA com a quantidade de mensagens na fila. Quando houver COTA_ESGOTADA, corrobore com a utilização de armazenamento. Erros de certificado devem ser confrontados com os registros de validade e a taxa de falhas TLS. Verifique DNS e autenticação se as mensagens indicarem falhas nesses componentes.
+
+Registre as ocorrências e os valores das métricas no intervalo observado. Evite atribuir o problema a uma mudança recente sem sinais diretos que sustentem essa conclusão. Encaminhe os dados à equipe fictícia de comunicação ou identidade, conforme o serviço afetado.

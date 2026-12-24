@@ -23,3 +23,9 @@
 **Diagnóstico:** confirme se há conectividade com a internet e se a VPN está disponível no monitoramento. Registre a mensagem exata do cliente, o horário e se outros funcionários estão afetados.
 
 **Orientação N1:** abra o cliente VPN aprovado pela empresa, confirme se o perfil corporativo selecionado é o habitual e tente estabelecer conexão uma vez. Se houver indisponibilidade geral ou erro de certificado, encaminhe para a equipe de infraestrutura. Não ignore alertas de certificado nem desabilite controles de segurança.
+
+## Investigação N2 de TLS, sessões e perfil VPN
+
+No laboratório, o evento CERTIFICADO_EXPIRADO e o aumento da taxa de falhas TLS no mesmo intervalo permitem investigar a validade do certificado. O evento LIMITE_SESSOES deve ser comparado com a utilização de sessões; sessões em andamento podem continuar quando novas sessões são recusadas. O evento PERFIL_INVALIDO indica que o perfil escolhido precisa ser analisado junto da taxa de falhas de perfil.
+
+Correlacione o horário dos alertas com os indicadores. Consulte as dependências de internet e autenticação quando houver mensagens de falha de acesso a esses componentes. Registre as evidências e encaminhe à equipe de infraestrutura fictícia. Uma alteração recente, uma falha de login genérica ou um incidente antigo não confirma a causa atual.

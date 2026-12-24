@@ -95,13 +95,13 @@ def test_top_k_e_limite_sao_aplicados(base_indexada, provedor_falso):
     resultado = buscar_documentacao(
         base_indexada, provedor_falso, "consulta mista", top_k=5, similaridade_minima=0.55,
     )
-    assert [item["servico"] for item in resultado["resultados"]] == ["erp"] * 3 + ["vpn"] * 2
-    assert [item["similaridade"] for item in resultado["resultados"]] == [0.8] * 3 + [0.6] * 2
+    assert [item["servico"] for item in resultado["resultados"]] == ["erp"] * 4 + ["vpn"]
+    assert [item["similaridade"] for item in resultado["resultados"]] == [0.8] * 4 + [0.6]
 
     somente_erp = buscar_documentacao(
         base_indexada, provedor_falso, "consulta mista", top_k=5, similaridade_minima=0.7,
     )
-    assert len(somente_erp["resultados"]) == 3
+    assert len(somente_erp["resultados"]) == 4
 
 
 def test_indice_vazio_dispensa_inferencia(banco, provedor_falso):
@@ -116,7 +116,7 @@ def test_indexacao_persistente_reutiliza_os_embeddings(base_indexada, provedor_f
 
     resultado = indexar_documentos(reaberto, provedor_falso)
 
-    assert resultado == {"documentos": 4, "chunks": 12, "dimensao": 5, "reutilizado": True}
+    assert resultado == {"documentos": 4, "chunks": 16, "dimensao": 5, "reutilizado": True}
     assert provedor_falso.lotes == lotes
     with reaberto.transacao() as conexao:
         linha = conexao.execute("SELECT embedding, dimensao FROM chunks LIMIT 1").fetchone()
@@ -135,7 +135,7 @@ def test_indexacao_reage_a_documento_modificado(banco, provedor_falso, tmp_path)
     resultado = indexar_documentos(banco, provedor_falso, pasta)
 
     assert resultado["reutilizado"] is False
-    assert resultado["chunks"] == 13
+    assert resultado["chunks"] == 17
     assert provedor_falso.lotes > lotes
 
 
@@ -206,7 +206,7 @@ def test_migracao_v1_preserva_chamado_e_auditoria(tmp_path):
     banco.inicializar()
     banco.inicializar()
     with banco.transacao() as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 3
         assert conexao.execute("SELECT resumo FROM chamados WHERE id=1007").fetchone()[0] == "Chamado original"
         assert conexao.execute("SELECT texto FROM observacoes").fetchone()[0] == "Observação original"
         assert conexao.execute("SELECT usuario, referencias FROM auditoria").fetchone()[:] == ("usuario", None)

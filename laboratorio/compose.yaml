@@ -1,0 +1,135 @@
+name: resolveai-v05
+
+x-logs: &rotacao-docker
+  driver: local
+  options:
+    max-size: "5m"
+    max-file: "2"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: erp_lab
+      POSTGRES_USER: resolveai_owner
+      POSTGRES_PASSWORD: resolveai_lab_owner
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=20"]
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/001-init.sql:ro
+    networks:
+      - privada
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "resolveai_owner", "-d", "erp_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 1.0
+    logging: *rotacao-docker
+    security_opt:
+      - no-new-privileges:true
+
+  erp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: resolveai-v05-app:0.5
+    command: ["python", "-m", "uvicorn", "laboratorio.erp:criar_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ERP_DB_DSN: postgresql://erp_reader:erp_lab_reader@postgres:5432/erp_lab
+      ERP_LOG_DIR: /var/log/resolveai
+      ERP_CONTROL_FILE: /controle/falha.json
+    ports:
+      - "127.0.0.1:18080:8000"
+    volumes:
+      - logs_erp:/var/log/resolveai
+      - ./controle:/controle:ro
+    networks:
+      - privada
+      - entrada_local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
+    cpus: 0.75
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *rotacao-docker
+
+  observador:
+    image: resolveai-v05-app:0.5
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "uvicorn", "laboratorio.observador:criar_app", "--factory", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      MONITOR_DB_DSN: postgresql://monitor_reader:erp_lab_monitor@postgres:5432/erp_lab
+      ERP_URL: http://erp:8000
+      PROMETHEUS_URL: http://prometheus:9090
+      ERP_LOG_DIR: /var/log/resolveai
+    ports:
+      - "127.0.0.1:18081:8001"
+    volumes:
+      - logs_erp:/var/log/resolveai:ro
+    networks:
+      - privada
+      - entrada_local
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    cpus: 0.5
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *rotacao-docker
+
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=6h
+      - --storage.tsdb.retention.size=128MB
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - dados_prometheus:/prometheus
+    networks:
+      - privada
+    mem_limit: 384m
+    cpus: 0.5
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging: *rotacao-docker
+
+networks:
+  privada:
+    internal: true
+  entrada_local:
+
+volumes:
+  dados_postgres:
+  logs_erp:
+  dados_prometheus:

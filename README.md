@@ -1,6 +1,6 @@
-# ResolveAI 0.3
+# ResolveAI 0.5 — Live Infrastructure Lab
 
-Agente de suporte técnico N1, gerenciamento de incidentes e recuperação de documentação técnica da empresa fictícia Horizonte. Usa Python, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local.
+Agente de suporte técnico N1, gerenciamento de incidentes, recuperação de documentação técnica e investigação N2 em um ambiente simulado ou no laboratório local Horizonte. Usa Python, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local. O laboratório real utiliza FastAPI, PostgreSQL, Docker Compose e Prometheus.
 
 ## Executar no Windows
 
@@ -22,7 +22,7 @@ ollama pull embeddinggemma
 
 A indexação pode ser executada novamente quando os documentos forem alterados. Se a base e o modelo continuarem iguais, os embeddings persistidos serão reutilizados.
 
-A inicialização cria `resolveai.db` na pasta do projeto e importa os dados iniciais uma única vez. O perfil padrão do terminal é `operador_n1` para exercícios de gerenciamento de incidentes.
+A inicialização cria `resolveai.db` na pasta do projeto e importa os dados iniciais uma única vez. O modo N1 continua sendo o padrão. O perfil padrão do terminal é `operador_n1` para exercícios de gerenciamento de incidentes.
 
 Para iniciar uma sessão com acesso somente de leitura:
 
@@ -38,6 +38,46 @@ Para experimentar em um banco separado:
 ```
 
 Digite `sair` para encerrar. A conversa é mantida em memória enquanto o terminal permanece aberto, permitindo responder a perguntas de esclarecimento.
+
+## Investigação N2 no ambiente simulado
+
+Liste os cenários disponíveis e selecione um deles.
+
+```powershell
+.\.venv\Scripts\python.exe main.py --listar-cenarios
+.\.venv\Scripts\python.exe main.py --modo n2 --cenario CEN-014
+```
+
+Digite `investigar` para usar o relato do cenário selecionado ou informe um relato próprio. O modo N2 carrega um snapshot de infraestrutura isolado dos chamados operacionais. As consultas de status, chamados, logs e métricas usam exclusivamente dados simulados. O SQLite continua armazenando a documentação e a auditoria de ferramentas.
+
+A investigação simulada é de leitura inclusive no perfil operador N1. A abertura e a inclusão de observações em chamados continuam disponíveis no modo N1, com as mesmas regras de autorização. O simulador consulta seus snapshots locais. As ferramentas N2 não executam comandos nem alteram configurações ou infraestrutura.
+
+## Investigação N2 no laboratório real da V0.5
+
+Com o Docker Desktop iniciado, prepare o laboratório e selecione a fonte real no terminal.
+
+A [documentação do laboratório](laboratorio/README.md) descreve os containers, as consultas de monitoramento, os cenários reproduzíveis de falha, a restauração e os testes com Docker. Para executar a suíte completa de desenvolvimento, instale também as dependências do laboratório.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe indexar_documentos.py
+.\.venv\Scripts\python.exe -m laboratorio.operar iniciar
+.\.venv\Scripts\python.exe main.py --modo n2 --infraestrutura real
+```
+
+Exemplo de relato: `Usuários relatam dificuldades ao consultar pedidos no ERP. Investigue o componente afetado.` A investigação usa as sondas HTTP, logs estruturados e métricas coletadas pelo Prometheus, além do cadastro local de chamados e da documentação técnica indexada. A cobertura do monitoramento real inclui o ERP e seu PostgreSQL. Os outros serviços continuam disponíveis no modo simulado. Se o observador não estiver disponível, a ferramenta retorna um erro auditado; sem evidências suficientes, a causa raiz permanece inconclusiva.
+
+A comunicação do agente com o observador ocorre exclusivamente por HTTP GET em `127.0.0.1:18081`. O adaptador `infraestrutura_real.py` normaliza as respostas no mesmo contrato de evidências que o simulador utiliza. A regra de confirmação exige logs e métricas de fontes distintas, estado atual compatível e, para falhas internas no ERP, verificação do banco. As fontes e horários acompanham os identificadores de cada observação. Os chamados existentes e os manuais informam o contexto, e as hipóteses são validadas pelo backend. As ferramentas N2 são somente de leitura em ambas as fontes. O operador aplica e restaura falhas usando o script isolado `laboratorio.operar`.
+
+Para executar os testes unitários e as avaliações reais (Docker e Ollama iniciados):
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m laboratorio.testar_lab
+.\.venv\Scripts\python.exe avaliar_lab.py
+```
+
+O avaliador utiliza o mesmo relato nos quatro cenários, provoca a falha por meio do operador, espera que as sondas reflitam a condição e compara o diagnóstico com o gabarito. Os relatórios registram acertos, latência, chamadas, falhas e evidências. Ao final, o laboratório é restaurado. Consulte [laboratorio/VALIDACAO.md](laboratorio/VALIDACAO.md) para os resultados obtidos.
 
 ## Exemplos de solicitações
 
@@ -67,7 +107,7 @@ O banco possui sete tabelas.
 
 O módulo `data.py` contém a carga inicial da versão 0.1 e uma classificação inicial dos seis chamados baseada nos resumos originais. Datas e autores históricos que não estavam disponíveis são mantidos como nulos. Os serviços e chamados iniciais preservam seus dados e IDs.
 
-Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. A migração do esquema 1 para 2 adiciona as tabelas de conhecimento e o campo de referências da auditoria, preservando os registros anteriores. Nas próximas aberturas, o banco já inicializado é reutilizado. O módulo `database.py` habilita as chaves estrangeiras, usa consultas SQL parametrizadas e controla commit e rollback. Os testes utilizam bancos temporários, com as mesmas tabelas e restrições.
+Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. A migração do esquema 1 para 2 adiciona as tabelas de conhecimento e o campo de referências da auditoria, preservando os registros anteriores. A migração do esquema 2 para 3 adiciona o ID de cenário e a duração às entradas de auditoria. Nas próximas aberturas, o banco já inicializado é reutilizado. O módulo `database.py` habilita as chaves estrangeiras, usa consultas SQL parametrizadas e controla commit e rollback. Os testes utilizam bancos temporários, com as mesmas tabelas e restrições.
 
 ### Serviços iniciais
 
@@ -131,7 +171,7 @@ Os manuais em `conhecimento/` descrevem sintomas, diagnóstico N1, orientações
 
 A identidade do modelo é composta pelo nome e digest do Ollama. A configuração de chunking e o hash SHA-256 dos documentos também são persistidos. Se o modelo ou configuração forem alterados, a recuperação solicita reindexação.
 
-A base inicial contém quatro documentos e doze chunks. O modelo instalado gera 768 dimensões. A indexação é um comando de manutenção executado pelo operador fora do agent loop, e a busca do agente não modifica os documentos.
+A base da V0.4 contém quatro documentos e dezesseis chunks, incluindo seções de investigação N2. O modelo instalado gera 768 dimensões. A indexação é um comando de manutenção executado pelo operador fora do agent loop, e a busca do agente não modifica os documentos.
 
 ### Busca semântica
 
@@ -150,6 +190,42 @@ O Qwen3 recebe os textos e identificadores selecionados pela ferramenta. Para or
 O agente mantém as referências recuperadas na solicitação atual, verifica os IDs apresentados pelo modelo e adiciona uma lista de fontes construída pelo Python. Se uma consulta documental falhar ou não encontrar evidências suficientes, o backend preserva os fatos operacionais confirmados e informa a falta de fundamento para uma solução específica.
 
 A validação verifica a origem das referências. A adequação de cada recomendação ao texto recuperado ainda depende da qualidade da recuperação e da interpretação do modelo. Similaridade semântica e correção factual são propriedades diferentes.
+
+## Investigação autônoma N2
+
+O diretório `simulacao/` guarda a topologia e 20 cenários com relatos, estados, logs, métricas, chamados e eventos de mudança. Cada cenário usa um horário de referência fixo. As métricas incluem amostras anteriores e atuais quando disponíveis. O histórico de incidentes semelhantes é fictício e independente do caso atual.
+
+Além das ferramentas de consulta e do RAG, o laboratório dispõe de cinco ferramentas.
+
+| Ferramenta | Dados retornados |
+| --- | --- |
+| `consultar_logs(servico)` | Eventos com códigos, horários e fonte |
+| `consultar_metricas(servico)` | Medições com valores, unidades, horários e fonte |
+| `consultar_dependencias(servico)` | Dependências diretas e seus estados |
+| `consultar_alteracoes_recentes(servico)` | Eventos de mudança no cenário |
+| `buscar_incidentes_semelhantes(consulta)` | Histórico relacionado por termos do relato |
+
+### Evidências, hipóteses e confirmação
+
+A investigação disponibiliza ferramentas nativas do Ollama e um esquema JSON para o planejamento. O modelo seleciona as consultas iniciais a partir do relato. Se o modelo oferecer um plano JSON, o programa converte as seleções validadas em chamadas compatíveis com o mesmo executor. Esse formato reduz respostas longas e truncadas no Qwen3 local. O controlador examina a cobertura das evidências recuperadas e completa lacunas de status, logs, métricas, dependências e documentação com base nos componentes observados. Se ainda houver incerteza, consulta mudanças e histórico quando houver orçamento. Os relatórios distinguem as chamadas nativas, os planos estruturados do modelo e as verificações de cobertura. O controlador não acessa os resultados esperados dos cenários. Os resultados recuperados possuem IDs e são acumulados por solicitação. O próprio backend gera fatos e lista serviços cujo estado degradado foi observado. O modelo propõe hipóteses estruturadas em uma síntese JSON e o Python valida a proposta.
+
+A causa raiz somente aparece como confirmada quando uma regra explícita encontra, no mesmo componente:
+
+- Um evento direto de falha com código reconhecido nos últimos 30 minutos.
+- A métrica associada acima ou abaixo do limite definido para a falha, conforme o indicador.
+- Correlação de até dez minutos entre log e métrica, coletados em fontes distintas.
+- Estado degradado observado e, para impactos em cascata, um caminho de dependência observado até a raiz.
+- Ausência de uma medição mais recente ou estado observado que contradiga a hipótese.
+
+Os limites são parâmetros da empresa fictícia para exercitar as regras. Um alerta antigo, um incidente semelhante, um documento ou uma mudança de configuração não são suficientes para confirmar uma causa atual. Duas causas corroboradas sem uma origem única mantêm o diagnóstico inconclusivo.
+
+O diagnóstico contém o relato, o problema identificado a partir dos estados, hipóteses classificadas, evidências favoráveis e contrárias, serviços afetados, causa raiz validada, próximos passos e referências RAG. As referências são obtidas do registro de evidências e da busca atual. A restrição do catálogo de causas e dos passos recomendados ajuda a impedir que texto livre do modelo seja apresentado como constatação.
+
+### Orçamento da investigação
+
+O N2 permite até oito chamadas do modelo (uma reservada para síntese), dezesseis chamadas de ferramentas e um prazo global de 240 segundos. A coleta encerra quando uma causa única é corroborada com consulta documental, quando esgota as verificações de cobertura ou quando o orçamento termina. Uma conclusão prematura do modelo sem observações suficientes pode provocar novo pedido de investigação. O prazo restante ajusta o timeout das chamadas Ollama e embeddings. Interrupções e respostas estruturadas inválidas são registradas, com diagnóstico parcial conservador.
+
+Cada investigação registra suas ferramentas no SQLite, incluindo cenário, IDs de evidência recuperados e duração. A confirmação humana continua obrigatória no modo N1 para alterações de chamados.
 
 ## Agent loop e tool calling
 
@@ -184,6 +260,12 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 | `embeddings.py` | Adaptador do Ollama para embeddings de textos e consultas |
 | `rag.py` | Chunking, indexação persistente, normalização e busca por cosseno |
 | `indexar_documentos.py` | Comando de indexação administrativa |
+| `simulador.py` | Leitura de cenários fictícios e ferramentas de infraestrutura |
+| `simulacao/` | Topologia e snapshots de incidentes |
+| `investigacao.py` | Agent loop N2, evidências e limites |
+| `diagnostico.py` | Validação de causas e diagnóstico estruturado |
+| `avaliar.py` | Avaliação automática do agente N2 |
+| `avaliacao/` | Resultados esperados e relatórios de execução |
 | `tests/` | Testes automatizados |
 
 ## Testes
@@ -194,8 +276,27 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 
 Os testes verificam a preservação da versão 0.1, migração repetível, persistência, permissões, validação, confirmações, cancelamentos, aliases, duplicidades concorrentes, observações, auditoria e falhas transacionais. Na V0.3, também verificam migração da base existente, divisão dos textos, similaridade do cosseno, persistência, ausência de resultados relevantes, incompatibilidade de embeddings, reindexação segura e validação de referências. Os testes de RAG usam um provedor de embeddings falso. As respostas generativas do modelo também merecem avaliação com exemplos reais no terminal, pois podem surgir alucinações.
 
+## Avaliação de qualidade do agente N2
+
+A avaliação utiliza os 20 relatos do laboratório e as respostas esperadas separadas em `avaliacao/resultados_esperados.json`. Essas respostas esperadas são conhecidas apenas pelo avaliador. O agente recebe o relato e consulta a telemetria pelas ferramentas. O modelo e as verificações de cobertura interagem com o mesmo executor auditado.
+
+```powershell
+.\.venv\Scripts\python.exe avaliar.py
+```
+
+Para executar apenas cenários selecionados:
+
+```powershell
+.\.venv\Scripts\python.exe avaliar.py --cenario CEN-001 --cenario CEN-014
+```
+
+O script prepara um banco temporário e indexa a documentação local. Em seguida, executa cada caso com o Qwen3 real no perfil de consulta e salva o progresso em JSON e CSV. Os relatórios incluem causa esperada e obtida, critérios de acerto, referências, duração, chamadas e falhas.
+
+A taxa de acerto considera estado, causa, conjunto de serviços afetados, fundamentação, consulta RAG e limites. Falsas confirmações são medidas separadamente. A meta inicial é 80% de acerto com zero falsas confirmações. A execução real pode variar com o modelo e as condições do hardware local. A avaliação final da V0.4 obteve 20 acertos em 20 cenários, zero falsas confirmações e latência média de 9,11 segundos. Consulte o [relatório de avaliação](avaliacao/RELATORIO.md) para os resultados completos, incluindo falhas internas e ensaios de desenvolvimento.
+
 ## Referências
 
+- [Saídas estruturadas no Ollama](https://docs.ollama.com/capabilities/structured-outputs)
 - [Tool calling do Ollama](https://docs.ollama.com/capabilities/tool-calling)
 - [Embeddings no Ollama](https://docs.ollama.com/capabilities/embeddings)
 - [EmbeddingGemma](https://ollama.com/library/embeddinggemma)

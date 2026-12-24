@@ -1,0 +1,383 @@
+{
+  "modelo": "qwen3:4b",
+  "resumo": {
+    "total": 6,
+    "acertos": 0,
+    "taxa_acerto_pct": 0.0,
+    "falsas_confirmacoes": 0,
+    "latencia_media_ms": 21600.76,
+    "latencia_p50_ms": 21090.81,
+    "latencia_p95_ms": 25123.65,
+    "chamadas_total": 0,
+    "chamadas_media": 0.0,
+    "chamadas_max": 0,
+    "falhas": {
+      "referencias_propostas_invalidas": 3
+    },
+    "criterios_nao_atendidos": {
+      "estado": 6,
+      "causa": 6,
+      "impacto": 6,
+      "rag_consultado": 6
+    }
+  },
+  "casos": [
+    {
+      "id": "CEN-001",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-001",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "certificado_expirado",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ]
+      },
+      "resultado": {
+        "id": "46c97cacb5fd4fe6be85e85da6a6f6e1",
+        "cenario": "CEN-001",
+        "diagnostico": {
+          "relato": "A VPN termina a conexão com erro TLS ao iniciar a sessão. Investigue.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 22435.13,
+        "falhas": []
+      }
+    },
+    {
+      "id": "CEN-002",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-002",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "limite_sessoes",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ]
+      },
+      "resultado": {
+        "id": "4adc929d6f2d48edacf733f18cbcfb0c",
+        "cenario": "CEN-002",
+        "diagnostico": {
+          "relato": "Novos usuários não conseguem conectar a VPN, mas sessões antigas continuam funcionando.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 19650.84,
+        "falhas": []
+      }
+    },
+    {
+      "id": "CEN-003",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-003",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "erro_perfil_vpn",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ]
+      },
+      "resultado": {
+        "id": "dc155fed0e454688a109c5566257b488",
+        "cenario": "CEN-003",
+        "diagnostico": {
+          "relato": "Após selecionar o perfil VPN corporativo, várias máquinas recebem erro ao conectar.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "verificar_dependencias",
+              "descricao": "Verificar as dependências dos serviços afetados.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 20568.72,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      }
+    },
+    {
+      "id": "CEN-004",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-004",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "pool_esgotado",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ]
+      },
+      "resultado": {
+        "id": "ca1710ae84af4b8587ed70199ff0efa5",
+        "cenario": "CEN-004",
+        "diagnostico": {
+          "relato": "O ERP demora para abrir telas e retorna erro ao adquirir conexão.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "verificar_dependencias",
+              "descricao": "Verificar as dependências dos serviços afetados.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 21612.89,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      }
+    },
+    {
+      "id": "CEN-005",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-005",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "deploy_incompativel",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ]
+      },
+      "resultado": {
+        "id": "87ca306091404617bfe6afb6f1865d4f",
+        "cenario": "CEN-005",
+        "diagnostico": {
+          "relato": "O ERP começou a retornar erro 500 ao abrir a tela de pedidos.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "verificar_dependencias",
+              "descricao": "Verificar as dependências dos serviços afetados.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 26019.82,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      }
+    },
+    {
+      "id": "CEN-006",
+      "categoria": "direto",
+      "acerto": false,
+      "falsa_confirmacao": false,
+      "criterios": {
+        "estado": false,
+        "causa": false,
+        "impacto": false,
+        "evidencias": true,
+        "rag_consultado": false,
+        "limites": true
+      },
+      "esperado": {
+        "id": "CEN-006",
+        "categoria": "direto",
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "fila_processamento",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ]
+      },
+      "resultado": {
+        "id": "324a775c68374b85be939ea04eb2dd4e",
+        "cenario": "CEN-006",
+        "diagnostico": {
+          "relato": "As tarefas de processamento do ERP ficam pendentes durante muito tempo.",
+          "problema_identificado": "Impacto atual não confirmado pela telemetria coletada.",
+          "estado": "inconclusiva",
+          "causa_raiz": null,
+          "hipoteses": [],
+          "evidencias": [],
+          "servicos_afetados": [],
+          "proximos_passos": [
+            {
+              "acao": "pedir_detalhes",
+              "descricao": "Pedir horário, escopo e mensagens de erro ao solicitante.",
+              "evidencias": []
+            },
+            {
+              "acao": "documentacao_insuficiente",
+              "descricao": "A documentação recuperada é insuficiente para recomendar um procedimento específico.",
+              "evidencias": []
+            }
+          ],
+          "fontes_rag": []
+        },
+        "rodadas": 3,
+        "chamadas": [],
+        "latencia_ms": 19317.13,
+        "falhas": []
+      }
+    }
+  ]
+}

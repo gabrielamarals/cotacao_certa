@@ -3,6 +3,7 @@
 from contextlib import closing
 from dataclasses import dataclass
 from typing import Protocol
+from time import monotonic
 
 from httpx import RequestError
 from ollama import Client, ResponseError
@@ -31,11 +32,15 @@ class ProvedorEmbeddings(Protocol):
 class EmbeddingOllama:
     """Usa o mesmo modelo na indexação e nas consultas semânticas."""
 
-    def __init__(self, modelo: str = MODELO_EMBEDDING):
+    def __init__(self, modelo: str = MODELO_EMBEDDING, *, prazo: float | None = None):
         self.modelo = modelo if ":" in modelo else f"{modelo}:latest"
+        self.prazo = prazo
 
     def _cliente(self) -> Client:
-        return Client(host="http://127.0.0.1:11434", timeout=120)
+        restante = 120 if self.prazo is None else min(120, self.prazo - monotonic())
+        if restante <= 0:
+            raise ErroEmbeddings("limite_tempo", "Orçamento de tempo da investigação encerrado.")
+        return Client(host="http://127.0.0.1:11434", timeout=restante)
 
     def identidade(self) -> IdentidadeModelo:
         try:

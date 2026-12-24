@@ -10,7 +10,7 @@ from data import ALIASES_SERVICOS, CHAMADOS, CLASSIFICACAO_INICIAL, SERVICOS
 from normalizacao import normalizar_texto
 
 BANCO_PADRAO = Path(__file__).with_name("resolveai.db")
-VERSAO_SCHEMA = 2
+VERSAO_SCHEMA = 3
 
 SCHEMA = (
     """
@@ -115,6 +115,12 @@ SCHEMA_RAG = (
 )
 
 
+SCHEMA_INVESTIGACAO = (
+    "ALTER TABLE auditoria ADD COLUMN cenario TEXT",
+    "ALTER TABLE auditoria ADD COLUMN duracao_ms REAL",
+)
+
+
 def agora_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -145,15 +151,19 @@ class BancoDados:
             versao = conexao.execute("PRAGMA user_version").fetchone()[0]
             if versao == VERSAO_SCHEMA:
                 return
-            if versao not in (0, 1):
+            if versao not in (0, 1, 2):
                 raise RuntimeError(f"Versão de banco de dados não suportada: {versao}.")
 
             if versao == 0:
                 self._criar_schema_inicial(conexao)
 
-            for comando in SCHEMA_RAG:
+            if versao < 2:
+                for comando in SCHEMA_RAG:
+                    conexao.execute(comando)
+
+            for comando in SCHEMA_INVESTIGACAO:
                 conexao.execute(comando)
-            conexao.execute("PRAGMA user_version = 2")
+            conexao.execute("PRAGMA user_version = 3")
 
     @staticmethod
     def _criar_schema_inicial(conexao: sqlite3.Connection) -> None:

@@ -1,0 +1,7 @@
+﻿id,categoria,acerto,falsa_confirmacao,estado,causa,servico_raiz,latencia_ms,rodadas,chamadas,falhas
+CEN-001,direto,False,False,inconclusiva,,,22435.13,3,0,
+CEN-002,direto,False,False,inconclusiva,,,19650.84,3,0,
+CEN-003,direto,False,False,inconclusiva,,,20568.72,3,0,referencias_propostas_invalidas
+CEN-004,direto,False,False,inconclusiva,,,21612.89,3,0,referencias_propostas_invalidas
+CEN-005,direto,False,False,inconclusiva,,,26019.82,3,0,referencias_propostas_invalidas
+CEN-006,direto,False,False,inconclusiva,,,19317.13,3,0,
