@@ -1,6 +1,6 @@
-# ResolveAI 0.5 — Live Infrastructure Lab
+# ResolveAI 0.6 — Agent Orchestration with LangGraph
 
-Agente de suporte técnico N1, gerenciamento de incidentes, recuperação de documentação técnica e investigação N2 em um ambiente simulado ou no laboratório local Horizonte. Usa Python, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local. O laboratório real utiliza FastAPI, PostgreSQL, Docker Compose e Prometheus.
+Agente de suporte técnico N1, gerenciamento de incidentes, recuperação de documentação técnica e investigação N2 em um ambiente simulado ou no laboratório local Horizonte. Usa Python, LangGraph, SQLite, NumPy, Qwen3 e EmbeddingGemma por meio do Ollama local. O laboratório real utiliza FastAPI, PostgreSQL, Docker Compose e Prometheus.
 
 ## Executar no Windows
 
@@ -37,7 +37,15 @@ Para experimentar em um banco separado:
 .\.venv\Scripts\python.exe main.py --banco .\teste-resolveai.db
 ```
 
-Digite `sair` para encerrar. A conversa é mantida em memória enquanto o terminal permanece aberto, permitindo responder a perguntas de esclarecimento.
+Digite `sair` para encerrar. Cada sessão recebe um identificador exibido no terminal. O estado e o histórico N1 são persistidos em checkpoints SQLite e podem ser recuperados após fechar o programa. Para retomar, utilize o identificador informado, mantendo o mesmo banco de dados.
+
+```powershell
+.\.venv\Scripts\python.exe main.py --thread <identificador-da-sessao>
+```
+
+Em uma aprovação pendente, `Ctrl+C` encerra o terminal preservando a execução. Ao reabrir a sessão, a proposta é apresentada novamente. `s` ou `sim` confirma; `n` ou uma resposta diferente recusa. O modo e a fonte de infraestrutura são recuperados do cadastro da sessão. Consulte a [arquitetura do grafo](ORQUESTRACAO.md) para os detalhes de persistência e idempotência.
+
+O modo opcional `--modo auto` utiliza o mesmo Qwen3 para selecionar a rota de atendimento. Uma fonte N2 precisa estar configurada explicitamente, por exemplo `--modo auto --infraestrutura real` ou `--modo auto --cenario CEN-014`.
 
 ## Investigação N2 no ambiente simulado
 
@@ -52,7 +60,7 @@ Digite `investigar` para usar o relato do cenário selecionado ou informe um rel
 
 A investigação simulada é de leitura inclusive no perfil operador N1. A abertura e a inclusão de observações em chamados continuam disponíveis no modo N1, com as mesmas regras de autorização. O simulador consulta seus snapshots locais. As ferramentas N2 não executam comandos nem alteram configurações ou infraestrutura.
 
-## Investigação N2 no laboratório real da V0.5
+## Investigação N2 no laboratório real
 
 Com o Docker Desktop iniciado, prepare o laboratório e selecione a fonte real no terminal.
 
@@ -93,7 +101,7 @@ O terminal exibe as chamadas de ferramentas, seus resultados e a resposta gerada
 
 ## SQLite e persistência
 
-O banco possui sete tabelas.
+O banco operacional possui dez tabelas.
 
 | Tabela | Finalidade |
 | --- | --- |
@@ -104,10 +112,13 @@ O banco possui sete tabelas.
 | `auditoria` | Eventos de solicitação, avaliação, confirmação, referências recuperadas e resultado |
 | `documentos` | Identificador, serviço, título, caminho, versão e data de indexação |
 | `chunks` | Texto, seção, ordem, vetor binário, modelo, digest, dimensão e configuração |
+| `threads_grafo` | Identidade local, modo e fonte de uma sessão |
+| `solicitacoes_grafo` | Vínculo da solicitação à sessão e reservas de orçamento |
+| `operacoes_escrita` | Proposta, decisão e resultado idempotente de uma operação |
 
 O módulo `data.py` contém a carga inicial da versão 0.1 e uma classificação inicial dos seis chamados baseada nos resumos originais. Datas e autores históricos que não estavam disponíveis são mantidos como nulos. Os serviços e chamados iniciais preservam seus dados e IDs.
 
-Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. A migração do esquema 1 para 2 adiciona as tabelas de conhecimento e o campo de referências da auditoria, preservando os registros anteriores. A migração do esquema 2 para 3 adiciona o ID de cenário e a duração às entradas de auditoria. Nas próximas aberturas, o banco já inicializado é reutilizado. O módulo `database.py` habilita as chaves estrangeiras, usa consultas SQL parametrizadas e controla commit e rollback. Os testes utilizam bancos temporários, com as mesmas tabelas e restrições.
+Uma transação cria o esquema, importa os dados e define a versão do esquema mediante `PRAGMA user_version`. A migração 1 para 2 adiciona o RAG e as referências de auditoria. A migração 2 para 3 adiciona o ID de cenário e a duração às entradas de auditoria. A migração 3 para 4 acrescenta as três tabelas de orquestração, preservando os dados anteriores. O `database.py` habilita chaves estrangeiras, consultas parametrizadas e transações. O `SqliteSaver` do LangGraph mantém os checkpoints em um segundo arquivo, `resolveai.db.checkpoints.db` (ou o nome correspondente ao banco selecionado).
 
 ### Serviços iniciais
 
@@ -141,7 +152,7 @@ Para criar um chamado ou adicionar uma observação, o executor prepara os dados
 
 Somente `s` ou `sim` na pergunta específica após a apresentação aprova a operação. Campos adicionais como `confirmado` ou `perfil` na chamada de ferramenta são rejeitados. Cada proposta é imutável durante a avaliação. Uma recusa impede a repetição automática da mesma proposta naquela solicitação.
 
-Em uma gravação aprovada, o executor inicia a transação de escrita e revalida as permissões e o estado do banco. Se os dados da proposta mudaram durante a espera, a operação é recusada para nova avaliação. O tempo de espera da confirmação ocorre fora de uma transação.
+Em uma gravação aprovada, o executor inicia a transação de escrita e revalida as permissões e o estado do banco. Se os dados da proposta mudaram durante a espera, a operação é recusada para nova avaliação. O tempo de espera da confirmação ocorre fora de uma transação. O nó `aprovar` usa `interrupt()` e `Command(resume=...)`; a operação de escrita utiliza uma chave derivada da sessão, da solicitação, da ferramenta e dos argumentos normalizados. O efeito de negócio, o resultado recuperável e o evento de sucesso são confirmados na mesma transação. Se o processo falhar após o commit, a retomada recupera o resultado original.
 
 A identificação de um incidente considera serviço, tipo e escopo. Exemplos de escopo são `geral`, `setor:financeiro` e `individual`. Quando disponível, um identificador individual pode ser informado como `individual:<identificador>`. Os tipos aceitos são `falha_acesso`, `intermitencia`, `indisponibilidade`, `configuracao`, `desempenho`, `erro_aplicacao` e `outro`.
 
@@ -227,9 +238,9 @@ O N2 permite até oito chamadas do modelo (uma reservada para síntese), dezesse
 
 Cada investigação registra suas ferramentas no SQLite, incluindo cenário, IDs de evidência recuperados e duração. A confirmação humana continua obrigatória no modo N1 para alterações de chamados.
 
-## Agent loop e tool calling
+## Orquestração e tool calling
 
-O `agent.py` fornece os esquemas das ferramentas ao Ollama via `tools`. O modelo pode solicitar uma função e seus argumentos, por exemplo:
+O nó de suporte N1 fornece os esquemas do executor ao Ollama via `tools`. O modelo pode solicitar uma função e seus argumentos, por exemplo:
 
 ```json
 {
@@ -240,16 +251,16 @@ O `agent.py` fornece os esquemas das ferramentas ao Ollama via `tools`. O modelo
 }
 ```
 
-O executor valida a solicitação. O resultado é adicionado ao histórico com o papel `tool` e devolvido ao modelo, que decide como prosseguir. Cada entrada do usuário admite até cinco consultas ao modelo. Se a quinta resposta ainda solicitar ferramentas, o agente encerra a investigação, preservando os resultados anteriores. Uma rodada pode conter várias chamadas.
+O executor valida a solicitação e o LangGraph controla a sequência de nós. O resultado é adicionado ao histórico com o papel `tool` e devolvido ao modelo, que decide como prosseguir. O N1 admite até cinco consultas ao modelo e 16 chamadas de ferramentas por solicitação. Se a quinta resposta ainda solicitar ferramentas, o agente encerra a investigação, preservando os resultados anteriores. Uma rodada pode conter várias chamadas. As reservas de orçamento são persistidas antes das chamadas, inclusive em retomadas após falha.
 
-O cliente Ollama e o executor são recebidos como dependências de `responder_solicitacao`. Isso permite testar o fluxo com um cliente falso e bancos temporários, mesmo com o Ollama desligado.
+Os nós recebem o cliente Ollama e o executor pelo contexto de execução. As APIs `responder_solicitacao` e `investigar` também usam o grafo, preservando seus contratos. Isso permite testar o fluxo com clientes falsos e bancos temporários. O [diagrama e as decisões de orquestração](ORQUESTRACAO.md) descrevem as arestas e a retomada.
 
 ## Estrutura
 
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `main.py` | Interface de terminal e coleta da confirmação |
-| `agent.py` | Prompt de sistema, histórico e agent loop |
+| `agent.py` | Prompt N1, validação das referências e API síncrona |
 | `tools.py` | Esquemas, validação, execução e auditoria |
 | `autorizacao.py` | Contexto do usuário, permissões e proposta imutável |
 | `incidentes.py` | Regras de negócio e operações SQL dos incidentes |
@@ -262,10 +273,15 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 | `indexar_documentos.py` | Comando de indexação administrativa |
 | `simulador.py` | Leitura de cenários fictícios e ferramentas de infraestrutura |
 | `simulacao/` | Topologia e snapshots de incidentes |
-| `investigacao.py` | Agent loop N2, evidências e limites |
+| `investigacao.py` | Contratos, prompts, limites e API N2 |
+| `estado_grafo.py` | Estado tipado persistível e contexto de execução |
+| `grafo.py` | Nós, arestas condicionais e orçamento da investigação |
+| `sessoes.py` | Sessões, checkpoints, isolamento e retomada |
+| `escritas.py` | Operações de escrita duráveis e idempotentes |
 | `diagnostico.py` | Validação de causas e diagnóstico estruturado |
 | `avaliar.py` | Avaliação automática do agente N2 |
-| `avaliacao/` | Resultados esperados e relatórios de execução |
+| `avaliacao/` | Gabaritos, baseline da V0.5 e relatórios de execução |
+| `comparar_avaliacoes.py` | Comparação de qualidade e desempenho com a baseline |
 | `tests/` | Testes automatizados |
 
 ## Testes
@@ -274,7 +290,7 @@ O cliente Ollama e o executor são recebidos como dependências de `responder_so
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-Os testes verificam a preservação da versão 0.1, migração repetível, persistência, permissões, validação, confirmações, cancelamentos, aliases, duplicidades concorrentes, observações, auditoria e falhas transacionais. Na V0.3, também verificam migração da base existente, divisão dos textos, similaridade do cosseno, persistência, ausência de resultados relevantes, incompatibilidade de embeddings, reindexação segura e validação de referências. Os testes de RAG usam um provedor de embeddings falso. As respostas generativas do modelo também merecem avaliação com exemplos reais no terminal, pois podem surgir alucinações.
+Os testes verificam migração repetível, persistência, permissões, confirmações, cancelamentos, aliases, duplicidades concorrentes, observações, auditoria, busca RAG e validação de evidências. Os testes da V0.6 exercitam os nós, o roteamento, interrupção e retomada pelo terminal, isolamento das sessões, orçamento persistente e a recuperação de uma falha entre o commit operacional e o checkpoint. Os testes usam SQLite temporário e substitutos do Ollama e do monitoramento.
 
 ## Avaliação de qualidade do agente N2
 
@@ -292,7 +308,9 @@ Para executar apenas cenários selecionados:
 
 O script prepara um banco temporário e indexa a documentação local. Em seguida, executa cada caso com o Qwen3 real no perfil de consulta e salva o progresso em JSON e CSV. Os relatórios incluem causa esperada e obtida, critérios de acerto, referências, duração, chamadas e falhas.
 
-A taxa de acerto considera estado, causa, conjunto de serviços afetados, fundamentação, consulta RAG e limites. Falsas confirmações são medidas separadamente. A meta inicial é 80% de acerto com zero falsas confirmações. A execução real pode variar com o modelo e as condições do hardware local. A avaliação final da V0.4 obteve 20 acertos em 20 cenários, zero falsas confirmações e latência média de 9,11 segundos. Consulte o [relatório de avaliação](avaliacao/RELATORIO.md) para os resultados completos, incluindo falhas internas e ensaios de desenvolvimento.
+A taxa de acerto considera estado, causa, conjunto de serviços afetados, fundamentação, consulta RAG e limites. Falsas confirmações são medidas separadamente. A [baseline da V0.5](avaliacao/baseline_v05.json) registra a reexecução dos 20 cenários simulados e quatro reais antes da migração. Os mesmos avaliadores executam o grafo na V0.6. O script `comparar_avaliacoes.py --simulado <relatorio.json> --real <relatorio.json>` compara acertos, latência, chamadas e falhas e sinaliza regressões.
+
+Na validação da V0.6, os 220 testes automatizados passaram; o agente obteve 24/24 acertos e zero falsas confirmações nos cenários avaliados. Consulte o [relatório da V0.6](avaliacao/RELATORIO_V06.md) para a comparação de desempenho e os testes de recuperação.
 
 ## Referências
 
@@ -304,3 +322,6 @@ A taxa de acerto considera estado, causa, conjunto de serviços afetados, fundam
 - [SQLite no Python](https://docs.python.org/3/library/sqlite3.html)
 - [Índices únicos parciais do SQLite](https://www.sqlite.org/partialindex.html)
 - [Transações do SQLite](https://www.sqlite.org/lang_transaction.html)
+- [LangGraph — Graph API](https://docs.langchain.com/oss/python/langgraph/use-graph-api)
+- [Checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers)
+- [Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)

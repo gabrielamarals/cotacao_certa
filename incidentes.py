@@ -157,10 +157,10 @@ def _normalizar_escopo(escopo: str) -> str:
     )
 
 
-def preparar_criacao(
+def normalizar_criacao(
     conexao: sqlite3.Connection, servico: str, prioridade: str,
     resumo: str, tipo: str, escopo: str,
-) -> Preparacao:
+) -> dict:
     servico = resolver_servico(conexao, servico)
     prioridade = normalizar_texto(prioridade)
     tipo = normalizar_texto(tipo).replace(" ", "_")
@@ -176,7 +176,16 @@ def preparar_criacao(
     resumo_normalizado = normalizar_texto(resumo)
     if not resumo_normalizado:
         raise ErroIncidente("resumo_invalido", "O resumo precisa descrever o problema.")
+    return {"servico": servico, "prioridade": prioridade, "resumo": resumo, "tipo": tipo, "escopo": escopo}
 
+
+def preparar_criacao(
+    conexao: sqlite3.Connection, servico: str, prioridade: str,
+    resumo: str, tipo: str, escopo: str,
+) -> Preparacao:
+    dados = normalizar_criacao(conexao, servico, prioridade, resumo, tipo, escopo)
+    servico, tipo, escopo = dados["servico"], dados["tipo"], dados["escopo"]
+    resumo_normalizado = normalizar_texto(dados["resumo"])
     ativos = _ativos(conexao, servico)
     for chamado in ativos:
         mesmo_escopo = chamado["escopo"] == escopo
@@ -190,18 +199,20 @@ def preparar_criacao(
             )
 
     return Preparacao(
-        argumentos=tuple({
-            "servico": servico, "prioridade": prioridade, "resumo": resumo,
-            "tipo": tipo, "escopo": escopo,
-        }.items()),
+        argumentos=tuple(dados.items()),
         relacionados=tuple(ChamadoRelacionado.da_linha(linha) for linha in ativos),
     )
+
+
+def normalizar_observacao(id_chamado: str, texto: str) -> dict:
+    return {"id_chamado": f"CH-{_numero_chamado(id_chamado)}", "texto": texto}
 
 
 def preparar_observacao(
     conexao: sqlite3.Connection, id_chamado: str, texto: str, solicitacao_id: str,
 ) -> Preparacao:
-    chamado = _obter_chamado(conexao, id_chamado)
+    dados = normalizar_observacao(id_chamado, texto)
+    chamado = _obter_chamado(conexao, dados["id_chamado"])
     existente = conexao.execute(
         "SELECT id FROM observacoes WHERE chamado_id = ? AND solicitacao_id = ? AND texto = ?",
         (chamado["id"], solicitacao_id, texto),

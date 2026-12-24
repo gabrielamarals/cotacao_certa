@@ -10,7 +10,7 @@ from data import ALIASES_SERVICOS, CHAMADOS, CLASSIFICACAO_INICIAL, SERVICOS
 from normalizacao import normalizar_texto
 
 BANCO_PADRAO = Path(__file__).with_name("resolveai.db")
-VERSAO_SCHEMA = 3
+VERSAO_SCHEMA = 4
 
 SCHEMA = (
     """
@@ -121,6 +121,43 @@ SCHEMA_INVESTIGACAO = (
 )
 
 
+SCHEMA_ORQUESTRACAO = (
+    """
+    CREATE TABLE threads_grafo (
+        id TEXT PRIMARY KEY,
+        usuario TEXT NOT NULL,
+        modo TEXT NOT NULL,
+        fonte TEXT,
+        criado_em TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE solicitacoes_grafo (
+        id TEXT PRIMARY KEY,
+        thread_id TEXT NOT NULL REFERENCES threads_grafo(id),
+        rodadas INTEGER NOT NULL DEFAULT 0,
+        chamadas INTEGER NOT NULL DEFAULT 0,
+        criado_em TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE operacoes_escrita (
+        id TEXT PRIMARY KEY,
+        solicitacao_id TEXT NOT NULL,
+        thread_id TEXT REFERENCES threads_grafo(id),
+        usuario TEXT NOT NULL,
+        perfil TEXT NOT NULL,
+        ferramenta TEXT NOT NULL,
+        argumentos TEXT NOT NULL,
+        preparacao TEXT NOT NULL,
+        estado TEXT NOT NULL CHECK (estado IN ('pendente', 'aprovada', 'cancelada', 'concluida', 'recusada')),
+        resultado TEXT,
+        criado_em TEXT NOT NULL
+    )
+    """,
+)
+
+
 def agora_utc() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -151,7 +188,7 @@ class BancoDados:
             versao = conexao.execute("PRAGMA user_version").fetchone()[0]
             if versao == VERSAO_SCHEMA:
                 return
-            if versao not in (0, 1, 2):
+            if versao not in (0, 1, 2, 3):
                 raise RuntimeError(f"Versão de banco de dados não suportada: {versao}.")
 
             if versao == 0:
@@ -161,9 +198,12 @@ class BancoDados:
                 for comando in SCHEMA_RAG:
                     conexao.execute(comando)
 
-            for comando in SCHEMA_INVESTIGACAO:
+            if versao < 3:
+                for comando in SCHEMA_INVESTIGACAO:
+                    conexao.execute(comando)
+            for comando in SCHEMA_ORQUESTRACAO:
                 conexao.execute(comando)
-            conexao.execute("PRAGMA user_version = 3")
+            conexao.execute(f"PRAGMA user_version = {VERSAO_SCHEMA}")
 
     @staticmethod
     def _criar_schema_inicial(conexao: sqlite3.Connection) -> None:

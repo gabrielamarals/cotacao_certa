@@ -280,7 +280,7 @@ def test_migracao_v2_acrescenta_auditoria_sem_apagar_registro(tmp_path):
         )
     banco.inicializar()
     with banco.transacao() as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 4
         assert conexao.execute("SELECT referencias, cenario, duracao_ms FROM auditoria").fetchone()[:] == ("[]", None, None)
 
 

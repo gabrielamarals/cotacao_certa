@@ -1,13 +1,10 @@
-"""Agent loop que coordena o Ollama e o executor de ferramentas."""
+"""Prompt N1, validação de referências e interface síncrona do grafo."""
 
-import json
 import re
 import sqlite3
 from collections.abc import Callable
-from uuid import uuid4
 
-from httpx import RequestError, TimeoutException
-from ollama import Client, ResponseError
+from ollama import Client
 
 from tools import ExecutorFerramentas
 
@@ -129,89 +126,22 @@ def responder_solicitacao(
     executor: ExecutorFerramentas | None = None,
     historico: list | None = None,
 ) -> str:
-    """Investiga uma solicitação com até cinco interações com o modelo."""
+    """API síncrona compatível; a execução agora ocorre no grafo persistente."""
+    from estado_grafo import ContextoGrafo, mensagens_ollama
+    from sessoes import SessaoGrafo
+
     if not solicitacao.strip():
         return "Descreva o problema para que eu possa ajudar."
-
     try:
-        if executor is None:
-            executor = ExecutorFerramentas()
+        executor = executor if executor is not None else ExecutorFerramentas()
     except (sqlite3.Error, RuntimeError):
         return "Não foi possível inicializar o banco de dados do ResolveAI."
-
-    mensagens = list(historico or [{"role": "system", "content": PROMPT_SISTEMA}])
-    mensagens.append({"role": "user", "content": solicitacao})
-    solicitacao_id = uuid4().hex
-    fontes = {}
-    buscas_sem_evidencia = []
-    resultados_operacionais = []
-
-    def finalizar(texto: str) -> str:
-        resposta = _fundamentar_resposta(texto, fontes, buscas_sem_evidencia, resultados_operacionais)
-        if resposta != texto:
-            mensagens[-1] = {"role": "assistant", "content": resposta}
-        if historico is not None:
-            historico[:] = mensagens
-        return resposta
-
-    def falha(texto: str) -> str:
-        mensagens.append({"role": "assistant", "content": texto})
-        return finalizar(texto)
-
-    for rodada in range(1, MAX_RODADAS + 1):
-        try:
-            resposta = cliente.chat(
-                model=MODELO,
-                messages=mensagens,
-                tools=executor.esquemas_disponiveis(),
-                stream=False,
-            )
-        except TimeoutException:
-            return falha("O Ollama demorou demais para responder. Tente novamente.")
-        except (ConnectionError, RequestError):
-            return falha("Não consegui conectar ao Ollama. Verifique se ele está em execução.")
-        except ResponseError as erro:
-            if erro.status_code == 404:
-                return falha(f"O modelo {MODELO} não foi encontrado no Ollama.")
-            return falha(f"O Ollama retornou um erro: {erro.error}")
-        except ValueError:
-            return falha("O Ollama retornou uma resposta inválida. Tente novamente.")
-
-        mensagem = resposta.message
-        if not mensagem.tool_calls:
-            conteudo = (mensagem.content or "").strip()
-            if not conteudo:
-                return falha("O modelo não apresentou uma resposta.")
-            mensagens.append(mensagem)
-            return finalizar(conteudo)
-
-        # Uma nova chamada ao modelo é necessária para interpretar os resultados.
-        if rodada == MAX_RODADAS:
-            break
-
-        mensagens.append(mensagem)
-        for chamada in mensagem.tool_calls:
-            nome = chamada.function.name
-            argumentos = chamada.function.arguments
-            resultado = executor.executar(nome, argumentos, solicitacao_id)
-            if nome == "buscar_documentacao":
-                recuperados = resultado.get("resultados", []) if resultado.get("ok") else []
-                fontes.update({trecho["id"]: trecho for trecho in recuperados})
-                if not recuperados:
-                    buscas_sem_evidencia.append(resultado.get("erro") or "Nenhum trecho atingiu o limite de relevância.")
-            else:
-                resultados_operacionais.append((nome, resultado))
-
-            if ao_executar_ferramenta is not None:
-                ao_executar_ferramenta(nome, argumentos, resultado)
-
-            mensagens.append({
-                "role": "tool",
-                "tool_name": nome,
-                "content": json.dumps(resultado, ensure_ascii=False),
-            })
-
-    return falha(
-        "A investigação atingiu o limite de cinco rodadas. "
-        "Não foi possível concluir o diagnóstico. Recomendo acionar o suporte."
-    )
+    try:
+        contexto = ContextoGrafo(executor, None, cliente, ao_executar_ferramenta)
+        with SessaoGrafo(contexto, "n1") as sessao:
+            resultado = sessao.executar_com_confirmacao(solicitacao, executor.confirmar, historico=historico)
+    except sqlite3.Error:
+        return "Não foi possível inicializar o banco de dados do ResolveAI."
+    if historico is not None:
+        historico[:] = mensagens_ollama(resultado["historico"])
+    return resultado["resposta"]

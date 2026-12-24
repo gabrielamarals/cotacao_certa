@@ -246,61 +246,22 @@ class ExecutorFerramentas:
     def _escrever(
         self, nome: str, dados: dict, solicitacao_id: str, execucao_id: str,
     ) -> dict:
-        # A preparação é somente leitura. Nenhuma transação fica aberta durante a confirmação.
-        with self.banco.transacao() as conexao:
-            preparacao = self._preparar(conexao, nome, dados, solicitacao_id)
-            dados = dict(preparacao.argumentos)
-            cancelamento = conexao.execute(
-                """
-                SELECT id FROM auditoria WHERE solicitacao_id = ? AND usuario = ?
-                AND ferramenta = ? AND evento = 'cancelada' AND argumentos = ?
-                """,
-                (solicitacao_id, self.contexto.usuario, nome, _argumentos_auditaveis(dados)),
-            ).fetchone()
+        from escritas import EscritasDuraveis, proposta_de_dados
 
-        if cancelamento:
-            raise ErroIncidente("cancelado", "Esta operação já foi recusada nesta solicitação.")
-
-        proposta = PropostaEscrita(execucao_id, solicitacao_id, self.contexto, nome, preparacao)
-        self._registrar(solicitacao_id, execucao_id, nome, "proposta", dados)
-
+        operacoes = EscritasDuraveis(self)
+        registro = operacoes.preparar(nome, dados, solicitacao_id, execucao_id=execucao_id, solicitada=True)
+        proposta = proposta_de_dados(registro["proposta"])
         try:
             aprovado = self.confirmar is not None and self.confirmar(proposta) is True
         except (EOFError, KeyboardInterrupt):
             aprovado = False
         except Exception as erro:
+            operacoes.decidir(execucao_id, solicitacao_id, None, False)
             raise ErroIncidente("falha_confirmacao", "Não foi possível obter a confirmação.") from erro
-
-        if not aprovado:
-            resultado = {
-                "ok": False, "codigo": "cancelado", "erro": "Operação cancelada pelo usuário."
-            }
-            self._registrar(solicitacao_id, execucao_id, nome, "cancelada", dados, resultado)
-            return resultado
-
-        self._registrar(solicitacao_id, execucao_id, nome, "confirmada", dados)
-
-        # Revalida o estado após a aprovação. Outra sessão pode ter criado um incidente.
-        with self.banco.transacao(escrita=True) as conexao:
-            if self.contexto != proposta.contexto or not self.contexto.permite("escrita"):
-                raise ErroIncidente("sem_permissao", "A autorização mudou. Operação recusada.")
-            atual = self._preparar(conexao, nome, dados, solicitacao_id)
-            if atual != preparacao:
-                raise ErroIncidente(
-                    "proposta_desatualizada",
-                    "Os dados mudaram durante a confirmação. Avalie a nova situação.",
-                )
-
-            if nome == "criar_chamado":
-                resultado = incidentes.inserir_chamado(conexao, atual, self.contexto.usuario)
-            else:
-                resultado = incidentes.inserir_observacao(
-                    conexao, atual, self.contexto.usuario, solicitacao_id,
-                )
-
-            # A escrita e o registro de sucesso são confirmados juntos.
-            self._auditar(conexao, solicitacao_id, execucao_id, nome, "sucesso", dados, resultado)
-        return resultado
+        decisao = operacoes.decidir(execucao_id, solicitacao_id, None, aprovado)
+        if decisao["resultado"] is not None:
+            return decisao["resultado"]
+        return operacoes.executar(execucao_id, solicitacao_id, None)
 
     def executar(self, nome: str, argumentos: object, solicitacao_id: str | None = None) -> dict:
         solicitacao_id = solicitacao_id or uuid4().hex

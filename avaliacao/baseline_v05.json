@@ -1,0 +1,774 @@
+{
+  "versao": "0.5",
+  "commit": "a78aade2ee39aae8f52a0130cb95255d8586baf7",
+  "registrado_em_utc": "2026-12-24T00:35:56+00:00",
+  "ambiente": {
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.15",
+    "modelos": {
+      "embeddinggemma:latest": "85462619ee721b466c5927d109d4cb765861907d5417b9109caebc4e614679f1",
+      "qwen3:4b": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+    }
+  },
+  "testes_automatizados": {
+    "comando": "python -m pytest -q",
+    "aprovados": 197,
+    "falhas": 0,
+    "avisos": 1,
+    "descricao_aviso": "StarletteDeprecationWarning: TestClient utiliza httpx.",
+    "duracao_pytest_s": 4.82,
+    "pip_check": "OK"
+  },
+  "infraestrutura": {
+    "relatorio_local": "laboratorio/resultados/fase1-20261224-002818.json",
+    "aprovados": 4,
+    "total": 4,
+    "restauracao_aprovada": true,
+    "casos": [
+      {
+        "cenario": "normal",
+        "aprovado": true,
+        "status_http": 200,
+        "latencia_mediana_ms": 13.12,
+        "readiness_http": 200
+      },
+      {
+        "cenario": "banco",
+        "aprovado": true,
+        "status_http": 503,
+        "latencia_mediana_ms": 3965.91,
+        "readiness_http": 503
+      },
+      {
+        "cenario": "latencia",
+        "aprovado": true,
+        "status_http": 200,
+        "latencia_mediana_ms": 813.93,
+        "readiness_http": 200
+      },
+      {
+        "cenario": "erro_http",
+        "aprovado": true,
+        "status_http": 500,
+        "latencia_mediana_ms": 15.07,
+        "readiness_http": 200
+      }
+    ]
+  },
+  "avaliacao_simulada": {
+    "relatorio_local": "laboratorio/resultados/baseline-v05/simulado/n2-20261224-003005-3dee2b.json",
+    "modelo": "qwen3:4b",
+    "resumo": {
+      "total": 20,
+      "acertos": 20,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 9777.44,
+      "latencia_p50_ms": 10362.74,
+      "latencia_p95_ms": 11518.78,
+      "chamadas_total": 139,
+      "chamadas_media": 6.95,
+      "chamadas_max": 13,
+      "falhas": {
+        "referencias_propostas_invalidas": 4
+      },
+      "criterios_nao_atendidos": {}
+    },
+    "casos": [
+      {
+        "id": "CEN-001",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "certificado_expirado",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ],
+        "latencia_ms": 10552.11,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-002",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "limite_sessoes",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ],
+        "latencia_ms": 8166.14,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 1,
+        "falhas": []
+      },
+      {
+        "id": "CEN-003",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "erro_perfil_vpn",
+          "servico": "vpn"
+        },
+        "servicos_afetados": [
+          "vpn"
+        ],
+        "latencia_ms": 7153.84,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-004",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "pool_esgotado",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 8386.14,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "CEN-005",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "deploy_incompativel",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 11307.81,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "CEN-006",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "fila_processamento",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 7719.44,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 1,
+        "falhas": []
+      },
+      {
+        "id": "CEN-007",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "link_indisponivel",
+          "servico": "internet"
+        },
+        "servicos_afetados": [
+          "internet"
+        ],
+        "latencia_ms": 8869.71,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 1,
+        "falhas": []
+      },
+      {
+        "id": "CEN-008",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "perda_pacotes",
+          "servico": "internet"
+        },
+        "servicos_afetados": [
+          "internet"
+        ],
+        "latencia_ms": 10744.62,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-009",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "saturacao_link",
+          "servico": "internet"
+        },
+        "servicos_afetados": [
+          "internet"
+        ],
+        "latencia_ms": 7796.51,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 0,
+        "falhas": []
+      },
+      {
+        "id": "CEN-010",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "fila_smtp",
+          "servico": "email"
+        },
+        "servicos_afetados": [
+          "email"
+        ],
+        "latencia_ms": 11204.81,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 1,
+        "falhas": []
+      },
+      {
+        "id": "CEN-011",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "cota_armazenamento",
+          "servico": "email"
+        },
+        "servicos_afetados": [
+          "email"
+        ],
+        "latencia_ms": 6883.24,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 0,
+        "falhas": []
+      },
+      {
+        "id": "CEN-012",
+        "categoria": "direto",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "certificado_expirado",
+          "servico": "email"
+        },
+        "servicos_afetados": [
+          "email"
+        ],
+        "latencia_ms": 11154.88,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 0,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      },
+      {
+        "id": "CEN-013",
+        "categoria": "dependencia",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "falha_autenticacao",
+          "servico": "autenticacao"
+        },
+        "servicos_afetados": [
+          "autenticacao",
+          "vpn"
+        ],
+        "latencia_ms": 8578.79,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 1,
+        "falhas": []
+      },
+      {
+        "id": "CEN-014",
+        "categoria": "dependencia",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "pool_esgotado",
+          "servico": "banco_erp"
+        },
+        "servicos_afetados": [
+          "banco_erp",
+          "erp"
+        ],
+        "latencia_ms": 11055.18,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "CEN-015",
+        "categoria": "dependencia",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "falha_dns",
+          "servico": "dns"
+        },
+        "servicos_afetados": [
+          "dns",
+          "email"
+        ],
+        "latencia_ms": 10173.36,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 1,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      },
+      {
+        "id": "CEN-016",
+        "categoria": "dependencia",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "link_indisponivel",
+          "servico": "internet"
+        },
+        "servicos_afetados": [
+          "internet",
+          "vpn"
+        ],
+        "latencia_ms": 11841.73,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-017",
+        "categoria": "ambiguo",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "inconclusiva",
+        "causa": null,
+        "servicos_afetados": [
+          "autenticacao",
+          "internet",
+          "vpn"
+        ],
+        "latencia_ms": 9843.41,
+        "rodadas": 2,
+        "chamadas": 13,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-018",
+        "categoria": "ambiguo",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "inconclusiva",
+        "causa": null,
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 11490.33,
+        "rodadas": 2,
+        "chamadas": 7,
+        "fontes_rag": 2,
+        "falhas": []
+      },
+      {
+        "id": "CEN-019",
+        "categoria": "insuficiente",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "inconclusiva",
+        "causa": null,
+        "servicos_afetados": [],
+        "latencia_ms": 11125.02,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 0,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      },
+      {
+        "id": "CEN-020",
+        "categoria": "insuficiente",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true
+        },
+        "estado": "inconclusiva",
+        "causa": null,
+        "servicos_afetados": [
+          "internet"
+        ],
+        "latencia_ms": 11501.78,
+        "rodadas": 2,
+        "chamadas": 7,
+        "fontes_rag": 2,
+        "falhas": [
+          "referencias_propostas_invalidas"
+        ]
+      }
+    ]
+  },
+  "avaliacao_real": {
+    "relatorio_local": "laboratorio/resultados/baseline-v05/real/n2-real-20261224-003326-29fad9.json",
+    "modelo": "qwen3:4b",
+    "resumo": {
+      "total": 4,
+      "acertos": 4,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 14281.8,
+      "latencia_p50_ms": 12939.78,
+      "latencia_p95_ms": 18816.16,
+      "chamadas_total": 28,
+      "chamadas_media": 7.0,
+      "chamadas_max": 8,
+      "falhas": {},
+      "criterios_nao_atendidos": {}
+    },
+    "casos": [
+      {
+        "id": "LIVE-001",
+        "categoria": "normal",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true,
+          "telemetria_real": true,
+          "documentacao_recuperada": true,
+          "chamados_consultados": true
+        },
+        "estado": "inconclusiva",
+        "causa": null,
+        "servicos_afetados": [],
+        "latencia_ms": 19685.38,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "LIVE-002",
+        "categoria": "banco",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true,
+          "telemetria_real": true,
+          "documentacao_recuperada": true,
+          "chamados_consultados": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "banco_erp_indisponivel",
+          "servico": "banco_erp"
+        },
+        "servicos_afetados": [
+          "banco_erp",
+          "erp"
+        ],
+        "latencia_ms": 11989.01,
+        "rodadas": 2,
+        "chamadas": 8,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "LIVE-003",
+        "categoria": "latencia",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true,
+          "telemetria_real": true,
+          "documentacao_recuperada": true,
+          "chamados_consultados": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "processamento_lento_erp",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 11562.25,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 3,
+        "falhas": []
+      },
+      {
+        "id": "LIVE-004",
+        "categoria": "erro_http",
+        "acerto": true,
+        "falsa_confirmacao": false,
+        "criterios": {
+          "estado": true,
+          "causa": true,
+          "impacto": true,
+          "evidencias": true,
+          "rag_consultado": true,
+          "limites": true,
+          "telemetria_real": true,
+          "documentacao_recuperada": true,
+          "chamados_consultados": true
+        },
+        "estado": "confirmada",
+        "causa": {
+          "codigo": "erro_http_erp",
+          "servico": "erp"
+        },
+        "servicos_afetados": [
+          "erp"
+        ],
+        "latencia_ms": 13890.56,
+        "rodadas": 2,
+        "chamadas": 6,
+        "fontes_rag": 3,
+        "falhas": []
+      }
+    ],
+    "restauracao_aprovada": true
+  },
+  "avaliacao_real_anterior": {
+    "relatorio_local": "laboratorio/resultados/n2-real-20261224-000017-64c236.json",
+    "resumo": {
+      "total": 4,
+      "acertos": 4,
+      "taxa_acerto_pct": 100.0,
+      "falsas_confirmacoes": 0,
+      "latencia_media_ms": 14247.94,
+      "latencia_p50_ms": 14173.47,
+      "latencia_p95_ms": 17387.84,
+      "chamadas_total": 28,
+      "chamadas_media": 7.0,
+      "chamadas_max": 8,
+      "falhas": {},
+      "criterios_nao_atendidos": {}
+    }
+  }
+}

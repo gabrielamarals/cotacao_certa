@@ -3,19 +3,18 @@
 import argparse
 import json
 import sqlite3
+from time import time
 from getpass import getuser
 from pathlib import Path
 
-from ollama import Client
-
-from agent import responder_solicitacao
 from autorizacao import ContextoUsuario, PERMISSOES, PropostaEscrita
 from database import BancoDados
-from diagnostico import formatar_diagnostico
 from infraestrutura_real import InfraestruturaReal
-from investigacao import investigar
 from simulador import InfraestruturaSimulada, catalogo_cenarios
 from tools import ExecutorFerramentas
+from escritas import proposta_de_dados
+from estado_grafo import ContextoGrafo
+from sessoes import ErroSessao, SessaoGrafo, consultar_thread
 
 
 def mostrar_ferramenta(nome: str, argumentos: object, resultado: dict) -> None:
@@ -44,16 +43,36 @@ def solicitar_confirmacao(proposta: PropostaEscrita) -> bool:
         print(f"Chamado: {chamado.resumo}")
         print("Observação:", json.dumps(dados["texto"], ensure_ascii=False))
 
-    return input("Confirma esta operação? [s/N] ").strip().casefold() in {"s", "sim"}
+    return input("Confirma esta operação? [s/N] (Ctrl+C para pausar) ").strip().casefold() in {"s", "sim"}
+
+
+def mostrar_resposta(resultado: dict) -> None:
+    print("\n" + resultado["resposta"])
+    if resultado.get("diagnostico") is not None:
+        duracao = time() - resultado["inicio"]
+        print(f"\n{resultado['rodadas']} consultas ao modelo | {len(resultado['chamadas'])} ferramentas | {duracao:.1f}s")
+        iniciadas = sum(c["origem"].startswith("modelo") for c in resultado["chamadas"])
+        print(f"Chamadas sugeridas pelo modelo: {iniciadas} | Verificações de cobertura: {len(resultado['chamadas']) - iniciadas}")
+        if resultado["falhas"]:
+            print("Eventos da investigação:", ", ".join(resultado["falhas"]))
+
+
+def concluir_pendencias(sessao: SessaoGrafo, resultado: dict) -> dict:
+    while pendencia := sessao.pendencia():
+        proposta = proposta_de_dados(pendencia["proposta"])
+        aprovado = solicitar_confirmacao(proposta)
+        resultado = sessao.retomar(pendencia["operacao_id"], aprovado)
+    return resultado
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ResolveAI 0.5 - Suporte técnico N1 e investigação N2")
+    parser = argparse.ArgumentParser(description="ResolveAI 0.6 - Orquestração N1 e N2 com LangGraph")
     parser.add_argument("--perfil", choices=tuple(PERMISSOES), default="operador_n1")
     parser.add_argument("--banco", type=Path, help="Caminho opcional para um banco SQLite.")
-    parser.add_argument("--modo", choices=("n1", "n2"), default="n1")
+    parser.add_argument("--modo", choices=("n1", "n2", "auto"), help="Modo de atendimento (padrão: n1).")
     parser.add_argument("--cenario", help="Identificador de cenário N2, como CEN-001.")
-    parser.add_argument("--infraestrutura", choices=("simulada", "real"), help="Fonte de evidências no modo N2. Padrão: simulada.")
+    parser.add_argument("--infraestrutura", choices=("simulada", "real"), help="Fonte de evidências N2.")
+    parser.add_argument("--thread", help="Identificador de uma sessão existente para continuar.")
     parser.add_argument("--listar-cenarios", action="store_true", help="Lista os cenários simulados.")
     opcoes = parser.parse_args()
 
@@ -61,77 +80,64 @@ def main() -> None:
         for cenario in catalogo_cenarios():
             print(f"{cenario['id']} — {cenario['relato']}")
         return
-    if opcoes.cenario and opcoes.modo != "n2":
-        parser.error("Use --modo n2 para selecionar um cenário de investigação.")
-    if opcoes.infraestrutura and opcoes.modo != "n2":
-        parser.error("Use --modo n2 para selecionar a infraestrutura.")
-    if opcoes.cenario and opcoes.infraestrutura == "real":
-        parser.error("A infraestrutura real não usa identificadores de cenários simulados.")
-    simulador = None
-    infraestrutura_real = None
-    if opcoes.modo == "n2":
-        if opcoes.infraestrutura == "real":
-            infraestrutura_real = InfraestruturaReal()
-        else:
-            try:
-                simulador = InfraestruturaSimulada.carregar(opcoes.cenario or "CEN-001")
-            except ValueError as erro:
-                parser.error(str(erro))
-
-    # A identidade vem do ambiente local, e o perfil é configurado ao iniciar o programa.
     contexto = ContextoUsuario(getuser(), opcoes.perfil)
+    banco = BancoDados(opcoes.banco)
     try:
-        executor = ExecutorFerramentas(BancoDados(opcoes.banco), contexto, solicitar_confirmacao,
-                                        simulador=simulador, infraestrutura_real=infraestrutura_real)
-    except (sqlite3.Error, RuntimeError):
-        print("Não foi possível inicializar o banco de dados do ResolveAI.")
+        banco.inicializar()
+        modo = opcoes.modo or "n1"
+        fonte = None
+        if opcoes.thread:
+            registro = consultar_thread(banco, contexto.usuario, opcoes.thread)
+            modo, fonte = registro["modo"], registro["fonte"]
+            if opcoes.modo and opcoes.modo != modo:
+                raise ErroSessao("O modo precisa corresponder à sessão original.")
+            if opcoes.cenario and opcoes.cenario.upper() != fonte:
+                raise ErroSessao("O cenário precisa corresponder à sessão original.")
+            if opcoes.infraestrutura and opcoes.infraestrutura != ("real" if fonte == InfraestruturaReal.id else "simulada" if fonte else None):
+                raise ErroSessao("A infraestrutura precisa corresponder à sessão original.")
+        else:
+            if modo == "n1" and (opcoes.cenario or opcoes.infraestrutura):
+                parser.error("Use --modo n2 ou --modo auto para selecionar uma infraestrutura.")
+            if opcoes.cenario and opcoes.infraestrutura == "real":
+                parser.error("A infraestrutura real não usa identificadores de cenários simulados.")
+            if opcoes.infraestrutura == "real":
+                fonte = InfraestruturaReal.id
+            elif opcoes.cenario or opcoes.infraestrutura == "simulada" or modo == "n2":
+                fonte = opcoes.cenario or "CEN-001"
+        n1 = ExecutorFerramentas(banco, contexto, solicitar_confirmacao) if modo in {"n1", "auto"} else None
+        simulador = InfraestruturaSimulada.carregar(fonte) if fonte and fonte != InfraestruturaReal.id else None
+        infraestrutura_real = InfraestruturaReal() if fonte == InfraestruturaReal.id else None
+        n2 = ExecutorFerramentas(banco, contexto, simulador=simulador, infraestrutura_real=infraestrutura_real) if fonte else None
+        contexto_grafo = ContextoGrafo(n1, n2, ao_executar_ferramenta=mostrar_ferramenta)
+        with SessaoGrafo(contexto_grafo, modo, thread_id=opcoes.thread) as sessao:
+            print(f"ResolveAI 0.6 | Modo {modo.upper()} | Perfil: {contexto.perfil}")
+            print(f"Sessão: {sessao.thread_id}")
+            print(f"Para reabrir: main.py --thread {sessao.thread_id}")
+            if simulador:
+                print(f"Cenário {simulador.id}: {simulador.relato}")
+                print("Digite 'investigar' para usar o relato do cenário.")
+            elif infraestrutura_real:
+                print("Monitoramento ERP e PostgreSQL local.")
+            try:
+                if sessao.estado().next:
+                    print("Retomando a execução anterior...", flush=True)
+                    mostrar_resposta(concluir_pendencias(sessao, sessao.continuar()))
+                print("Descreva seu problema ou digite 'sair' para encerrar.")
+                while True:
+                    solicitacao = input("\nVocê: ").strip()
+                    if solicitacao.casefold() == "sair":
+                        break
+                    if not solicitacao:
+                        continue
+                    relato = simulador.relato if simulador and solicitacao.casefold() == "investigar" else solicitacao
+                    print("ResolveAI está analisando...", flush=True)
+                    resultado = sessao.nova_solicitacao(relato)
+                    mostrar_resposta(concluir_pendencias(sessao, resultado))
+            except (EOFError, KeyboardInterrupt):
+                print(f"\nSessão preservada. Retome com --thread {sessao.thread_id}.")
+    except (ErroSessao, sqlite3.Error, ValueError) as erro:
+        print(f"Atendimento interrompido: {erro}")
         return
-
-    cliente = None if executor.infraestrutura else Client(host="http://127.0.0.1:11434", timeout=120)
-    historico = []
-    if simulador:
-        print("ResolveAI 0.5 | Investigação N2 — laboratório simulado")
-        print(f"Cenário {simulador.id}: {simulador.relato}")
-        print("Digite 'investigar' para usar o relato do cenário, ou descreva outro problema.")
-    elif infraestrutura_real:
-        print("ResolveAI 0.5 | Investigação N2 — laboratório real (ERP e PostgreSQL)")
-    else:
-        print("ResolveAI 0.5 | Suporte técnico N1")
-    print(f"Perfil: {contexto.perfil}")
-    print("Descreva seu problema ou digite 'sair' para encerrar.")
-
-    try:
-        while True:
-            solicitacao = input("\nVocê: ").strip()
-            if solicitacao.casefold() == "sair":
-                break
-            if not solicitacao:
-                continue
-
-            print("ResolveAI está analisando...", flush=True)
-            if executor.infraestrutura:
-                relato = simulador.relato if simulador and solicitacao.casefold() == "investigar" else solicitacao
-                resultado = investigar(relato, executor, ao_executar_ferramenta=mostrar_ferramenta)
-                print("\n" + formatar_diagnostico(resultado.diagnostico))
-                print(f"\n{resultado.rodadas} consultas ao modelo | {len(resultado.chamadas)} ferramentas | "
-                      f"{resultado.latencia_ms / 1000:.1f}s")
-                iniciadas = sum(c["origem"].startswith("modelo") for c in resultado.chamadas)
-                print(f"Chamadas sugeridas pelo modelo: {iniciadas} | "
-                      f"Verificações de cobertura: {len(resultado.chamadas) - iniciadas}")
-                if resultado.falhas:
-                    print("Eventos da investigação:", ", ".join(resultado.falhas))
-            else:
-                resposta = responder_solicitacao(
-                    solicitacao, cliente, ao_executar_ferramenta=mostrar_ferramenta,
-                    executor=executor, historico=historico,
-                )
-                print(f"\nResolveAI: {resposta}")
-    except (EOFError, KeyboardInterrupt):
-        print()
-    finally:
-        if cliente is not None:
-            cliente.close()
-
     print("Atendimento encerrado.")
 
 

@@ -1,0 +1,352 @@
+{
+  "baseline_commit": "a78aade2ee39aae8f52a0130cb95255d8586baf7",
+  "simulado": {
+    "aprovada": true,
+    "faltantes": [],
+    "regressoes": [],
+    "medidas": {
+      "total": {
+        "v05": 20,
+        "v06": 20,
+        "delta": 0
+      },
+      "acertos": {
+        "v05": 20,
+        "v06": 20,
+        "delta": 0
+      },
+      "taxa_acerto_pct": {
+        "v05": 100.0,
+        "v06": 100.0,
+        "delta": 0.0
+      },
+      "falsas_confirmacoes": {
+        "v05": 0,
+        "v06": 0,
+        "delta": 0
+      },
+      "latencia_media_ms": {
+        "v05": 9777.44,
+        "v06": 10390.43,
+        "delta": 612.99,
+        "delta_pct": 6.27
+      },
+      "latencia_p50_ms": {
+        "v05": 10362.74,
+        "v06": 9754.49,
+        "delta": -608.25,
+        "delta_pct": -5.87
+      },
+      "latencia_p95_ms": {
+        "v05": 11518.78,
+        "v06": 14263.65,
+        "delta": 2744.87,
+        "delta_pct": 23.83
+      },
+      "chamadas_total": {
+        "v05": 139,
+        "v06": 139,
+        "delta": 0
+      },
+      "chamadas_media": {
+        "v05": 6.95,
+        "v06": 6.95,
+        "delta": 0.0
+      },
+      "chamadas_max": {
+        "v05": 13,
+        "v06": 13,
+        "delta": 0
+      }
+    },
+    "falhas_v05": {
+      "referencias_propostas_invalidas": 4
+    },
+    "falhas_v06": {
+      "referencias_propostas_invalidas": 4
+    },
+    "casos": [
+      {
+        "id": "CEN-001",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 10552.11,
+        "latencia_v06_ms": 7494.84,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-002",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 8166.14,
+        "latencia_v06_ms": 8018.27,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-003",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 7153.84,
+        "latencia_v06_ms": 7035.19,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-004",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 8386.14,
+        "latencia_v06_ms": 8103.99,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-005",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11307.81,
+        "latencia_v06_ms": 11202.05,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-006",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 7719.44,
+        "latencia_v06_ms": 7709.93,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-007",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 8869.71,
+        "latencia_v06_ms": 8720.85,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-008",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 10744.62,
+        "latencia_v06_ms": 11080.88,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-009",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 7796.51,
+        "latencia_v06_ms": 8089.26,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-010",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11204.81,
+        "latencia_v06_ms": 11188.17,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-011",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 6883.24,
+        "latencia_v06_ms": 6911.94,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-012",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11154.88,
+        "latencia_v06_ms": 13082.28,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "CEN-013",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 8578.79,
+        "latencia_v06_ms": 9407.38,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "CEN-014",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11055.18,
+        "latencia_v06_ms": 12512.71,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "CEN-015",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 10173.36,
+        "latencia_v06_ms": 12470.65,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "CEN-016",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11841.73,
+        "latencia_v06_ms": 18693.97,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "CEN-017",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 9843.41,
+        "latencia_v06_ms": 13273.67,
+        "chamadas_v05": 13,
+        "chamadas_v06": 13
+      },
+      {
+        "id": "CEN-018",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11490.33,
+        "latencia_v06_ms": 14030.47,
+        "chamadas_v05": 7,
+        "chamadas_v06": 7
+      },
+      {
+        "id": "CEN-019",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11125.02,
+        "latencia_v06_ms": 10101.59,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "CEN-020",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11501.78,
+        "latencia_v06_ms": 8680.48,
+        "chamadas_v05": 7,
+        "chamadas_v06": 7
+      }
+    ]
+  },
+  "real": {
+    "aprovada": true,
+    "faltantes": [],
+    "regressoes": [],
+    "medidas": {
+      "total": {
+        "v05": 4,
+        "v06": 4,
+        "delta": 0
+      },
+      "acertos": {
+        "v05": 4,
+        "v06": 4,
+        "delta": 0
+      },
+      "taxa_acerto_pct": {
+        "v05": 100.0,
+        "v06": 100.0,
+        "delta": 0.0
+      },
+      "falsas_confirmacoes": {
+        "v05": 0,
+        "v06": 0,
+        "delta": 0
+      },
+      "latencia_media_ms": {
+        "v05": 14281.8,
+        "v06": 14843.1,
+        "delta": 561.3,
+        "delta_pct": 3.93
+      },
+      "latencia_p50_ms": {
+        "v05": 12939.78,
+        "v06": 14602.49,
+        "delta": 1662.71,
+        "delta_pct": 12.85
+      },
+      "latencia_p95_ms": {
+        "v05": 18816.16,
+        "v06": 18249.56,
+        "delta": -566.6,
+        "delta_pct": -3.01
+      },
+      "chamadas_total": {
+        "v05": 28,
+        "v06": 28,
+        "delta": 0
+      },
+      "chamadas_media": {
+        "v05": 7.0,
+        "v06": 7.0,
+        "delta": 0.0
+      },
+      "chamadas_max": {
+        "v05": 8,
+        "v06": 8,
+        "delta": 0
+      }
+    },
+    "falhas_v05": {},
+    "falhas_v06": {},
+    "casos": [
+      {
+        "id": "LIVE-001",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 19685.38,
+        "latencia_v06_ms": 18711.2,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "LIVE-002",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11989.01,
+        "latencia_v06_ms": 13571.4,
+        "chamadas_v05": 8,
+        "chamadas_v06": 8
+      },
+      {
+        "id": "LIVE-003",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 11562.25,
+        "latencia_v06_ms": 11456.23,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      },
+      {
+        "id": "LIVE-004",
+        "acerto_v05": true,
+        "acerto_v06": true,
+        "latencia_v05_ms": 13890.56,
+        "latencia_v06_ms": 15633.59,
+        "chamadas_v05": 6,
+        "chamadas_v06": 6
+      }
+    ]
+  },
+  "restauracao_real": true
+}

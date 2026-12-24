@@ -141,7 +141,7 @@ def main() -> int:
                 flush=True,
             )
     print(json.dumps(consolidar(casos), ensure_ascii=False, indent=2), flush=True)
-    return 0
+    return 0 if len(casos) == len(esperados) and all(caso["acerto"] for caso in casos) else 1
 
 
 if __name__ == "__main__":

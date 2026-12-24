@@ -206,7 +206,7 @@ def test_migracao_v1_preserva_chamado_e_auditoria(tmp_path):
     banco.inicializar()
     banco.inicializar()
     with banco.transacao() as conexao:
-        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert conexao.execute("PRAGMA user_version").fetchone()[0] == 4
         assert conexao.execute("SELECT resumo FROM chamados WHERE id=1007").fetchone()[0] == "Chamado original"
         assert conexao.execute("SELECT texto FROM observacoes").fetchone()[0] == "Observação original"
         assert conexao.execute("SELECT usuario, referencias FROM auditoria").fetchone()[:] == ("usuario", None)
